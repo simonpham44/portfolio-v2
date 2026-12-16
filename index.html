@@ -149,9 +149,7 @@
       <h2>Projets</h2>
       <div class="grid grid-projects">
 
-        <article class="card project-card">
-          <!-- Image d'illustration déjà utilisée sur l'ancien portfolio
-               pour ce projet (pas de photo du prototype dans le dépôt). -->
+        <a class="card project-card" href="projet-baudrier.html">
           <img class="project-img" loading="lazy"
                src="https://images.unsplash.com/photo-1581092160562-40aa08e78837?auto=format&amp;fit=crop&amp;w=1200&amp;q=80"
                alt="Ingénieur travaillant sur un équipement électronique">
@@ -162,28 +160,10 @@
              des modules sans lâcher ses outils.</p>
           <ul class="tags project-tags"><li>Arduino</li><li>Bluetooth HC-05</li><li>API ChatGPT</li><li>IoT</li></ul>
           <p class="project-role">Mon rôle : conception du circuit électronique et supervision du prototype.</p>
-          <!-- Détails repris de la V1, repliés par défaut pour garder la page lisible -->
-          <details class="project-details">
-            <summary>Voir les détails</summary>
-            <h4>Contexte</h4>
-            <p>Sur les chantiers de couverture, les artisans manipulent des outils en hauteur tout en ayant besoin d'informations techniques (cotes, fiches produits, procédures de sécurité). Lâcher ses outils pour consulter un téléphone est dangereux et chronophage.</p>
-            <h4>Solution</h4>
-            <p>Un baudrier de sécurité augmenté, équipé d'un module audio et d'un microphone connecté à un assistant IA via Bluetooth. L'artisan parle, une question est envoyée à l'API ChatGPT, et la réponse est lue à voix haute, mains libres.</p>
-            <h4>Architecture technique</h4>
-            <ul>
-              <li>Module Arduino embarqué dans la sangle, alimenté sur batterie LiPo.</li>
-              <li>Liaison Bluetooth HC-05 vers smartphone (relais).</li>
-              <li>API ChatGPT pour la compréhension naturelle et la génération de réponses.</li>
-              <li>Synthèse vocale pour le retour audio.</li>
-            </ul>
-            <h4>Mon rôle &amp; résultat</h4>
-            <p>Conception du circuit électronique (schéma, choix des composants, intégration), supervision technique du prototype et validation des tests terrain. Prototype fonctionnel validé en conditions simulées, retenu comme projet phare de la classe.</p>
-          </details>
-        </article>
+          <span class="project-link">Voir le projet →</span>
+        </a>
 
-        <article class="card project-card">
-          <!-- Modélisation 3D du chariot, reprise de l'ancien portfolio
-               (copie locale dans images/chariot.png). -->
+        <a class="card project-card" href="projet-chariot.html">
           <img class="project-img" loading="lazy" src="https://raw.githubusercontent.com/simonpham44/PORTFOLIO/main/chariot.png"
                alt="Modélisation 3D du chariot autonome, vu de côté">
           <p class="project-date">2023 — 2024 · Projet STI2D</p>
@@ -193,45 +173,10 @@
              phases d'accélération. Pensé pour les flux logistiques en milieu professionnel.</p>
           <ul class="tags project-tags"><li>SolidWorks</li><li>Infrarouge</li><li>GANTT</li><li>Robotique</li></ul>
           <p class="project-role">Mon rôle : conception mécatronique, modélisation 3D sous SolidWorks et planification.</p>
-          <!-- Document lié dans la V1 : rapport / diapo du projet (PDF hébergé dans l'ancien dépôt) -->
-          <p class="project-doc"><a href="https://github.com/simonpham44/PORTFOLIO/blob/main/projet%20chariot.pdf" target="_blank" rel="noopener">↗ Rapport du projet chariot (PDF)</a></p>
-          <details class="project-details">
-            <summary>Voir les détails</summary>
-            <h4>Contexte &amp; problématique</h4>
-            <p>Concevoir un système robotisé de transport de matériel (notamment d'ouvrages) répondant à des contraintes strictes d'autonomie, de sécurité, de consommation et d'accessibilité PMR.</p>
-            <h4>Cahier des charges principal</h4>
-            <ul>
-              <li>Vitesse cible ≈ 3,5 km/h.</li>
-              <li>Consommation maîtrisée (~0,5 kW/h).</li>
-              <li>Autonomie minimum : 4 heures.</li>
-              <li>Effort moteur minimal (longévité, fiabilité).</li>
-              <li>Protection du chargement face à l'environnement.</li>
-              <li>Conformité aux normes PMR.</li>
-              <li>Pilotable à distance dans les quatre directions.</li>
-            </ul>
-            <h4>Démarche d'ingénierie</h4>
-            <ul>
-              <li><strong>Analyse</strong> — décodage du cahier des charges, brainstorming, croquis, classement OEFD.</li>
-              <li><strong>Conception préliminaire</strong> — dessins de pièces, choix des sous-systèmes.</li>
-              <li><strong>Conception détaillée</strong> — modélisation et simulation sous SolidWorks.</li>
-              <li><strong>Prototypage</strong> — maquettage électrique « La Parallèle » : alimentation, moteurs, relais Schneider (AGV2ME08).</li>
-              <li><strong>Pilotage &amp; code</strong> — programmation des entrées/sorties (Python / microcontrôleur) pour le suivi de ligne et la commande des actionneurs.</li>
-              <li><strong>Validation</strong> — tests fonctionnels et planification suivie via diagramme de GANTT.</li>
-            </ul>
-            <h4>Solutions techniques retenues</h4>
-            <ul>
-              <li><strong>Sécurité</strong> — capteurs + barre de sécurité (score OEFD 6/8).</li>
-              <li><strong>Commande</strong> — trajet programmé prioritaire (score 8) + télécommande filaire de secours.</li>
-              <li><strong>Déplacement</strong> — roues motrices avec moteur électrique (score 7), meilleur compromis vitesse / autonomie.</li>
-            </ul>
-            <h4>Mon rôle</h4>
-            <p>Conception mécatronique, modélisation 3D sous SolidWorks, planification GANTT, intégration du suivi de ligne infrarouge.</p>
-          </details>
-        </article>
+          <span class="project-link">Voir le projet →</span>
+        </a>
 
-        <article class="card project-card">
-          <!-- Photo du robot sumo, reprise de l'ancien portfolio
-               (copie locale dans images/robotsumo.JPG). -->
+        <a class="card project-card" href="projet-sumo.html">
           <img class="project-img" loading="lazy" src="https://raw.githubusercontent.com/simonpham44/PORTFOLIO/main/robotsumo.JPG"
                alt="Robot sumo autonome sur le Dohyo">
           <p class="project-date">2021 — 2022</p>
@@ -240,20 +185,8 @@
              Capteurs de contraste pour détecter les bords et éviter les sorties de piste accidentelles.</p>
           <ul class="tags project-tags"><li>Scratch</li><li>Google SketchUp</li><li>Impression 3D</li></ul>
           <p class="project-role">Mon rôle : algorithme, design 3D et impression.</p>
-          <details class="project-details">
-            <summary>Voir les détails</summary>
-            <h4>Contexte</h4>
-            <p>Compétition de robotique scolaire (Sumo) : deux robots autonomes s'affrontent dans un Dohyo circulaire, l'objectif étant d'éjecter l'adversaire sans sortir soi-même.</p>
-            <h4>Solution</h4>
-            <ul>
-              <li>Châssis imprimé en 3D, design réalisé sous Google SketchUp.</li>
-              <li>Capteurs de contraste pour détecter le bord du Dohyo.</li>
-              <li>Algorithme de patrouille / attaque programmé en Scratch.</li>
-            </ul>
-            <h4>Mon rôle</h4>
-            <p>Conception du design 3D, programmation de la stratégie, fabrication et tests itératifs.</p>
-          </details>
-        </article>
+          <span class="project-link">Voir le projet →</span>
+        </a>
 
       </div>
     </section>

@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <!-- Page dédiée au projet : Baudrier à reconnaissance vocale & IA — même style que l'accueil -->
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Baudrier à reconnaissance vocale & IA — Simon Pham Francheteau</title>
+  <meta name="description" content="Baudrier connecté mains-libres avec assistant IA pour les couvreurs.">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- Barre de menu : invisible en haut, apparaît au défilement (script.js) -->
+  <header class="nav">
+    <a class="nav-name" href="index.html">Simon Pham Francheteau</a>
+    <nav>
+      <a href="index.html#apropos">À propos</a>
+      <a href="index.html#competences">Compétences</a>
+      <a href="index.html#parcours">Parcours</a>
+      <a href="index.html#projets">Projets</a>
+      <a href="index.html#contact">Contact</a>
+    </nav>
+  </header>
+
+  <main id="top" class="project-page">
+    <p class="back-link"><a href="index.html#projets">← Retour aux projets</a></p>
+    <section class="section visible">
+      <p class="project-date">2024 — 2025 · Projet phare</p>
+      <h1 class="project-title">Baudrier à reconnaissance vocale &amp; IA</h1>
+      <p class="project-intro">Assistance connectée mains-libres pour les couvreurs sur les chantiers : poser des questions techniques à une IA ou contrôler des modules sans lâcher ses outils.</p>
+      <img class="project-hero-img" src="https://images.unsplash.com/photo-1581092160562-40aa08e78837?auto=format&amp;fit=crop&amp;w=1600&amp;q=80" alt="Ingénieur travaillant sur un équipement électronique">
+      <ul class="tags project-tags"><li>Arduino</li><li>Bluetooth HC-05</li><li>API ChatGPT</li><li>IoT</li></ul>
+      <p class="project-role">Mon rôle : conception du circuit électronique et supervision du prototype.</p>
+      
+      <div class="card project-body">
+        <h2>Contexte</h2>
+        <p>Sur les chantiers de couverture, les artisans manipulent des outils en hauteur tout en ayant besoin d'informations techniques (cotes, fiches produits, procédures de sécurité). Lâcher ses outils pour consulter un téléphone est dangereux et chronophage.</p>
+        <h2>Solution</h2>
+        <p>Un baudrier de sécurité augmenté, équipé d'un module audio et d'un microphone connecté à un assistant IA via Bluetooth. L'artisan parle, une question est envoyée à l'API ChatGPT, et la réponse est lue à voix haute, mains libres.</p>
+        <h2>Architecture technique</h2>
+        <ul>
+          <li>Module Arduino embarqué dans la sangle, alimenté sur batterie LiPo.</li>
+          <li>Liaison Bluetooth HC-05 vers smartphone (relais).</li>
+          <li>API ChatGPT pour la compréhension naturelle et la génération de réponses.</li>
+          <li>Synthèse vocale pour le retour audio.</li>
+        </ul>
+        <h2>Mon rôle &amp; résultat</h2>
+        <p>Conception du circuit électronique (schéma, choix des composants, intégration), supervision technique du prototype et validation des tests terrain. Prototype fonctionnel validé en conditions simulées, retenu comme projet phare de la classe.</p>
+      </div>
+      <p class="back-link"><a href="index.html#projets">← Retour aux projets</a></p>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <p>© <span id="year">2026</span> Simon Pham Francheteau — Nantes</p>
+  </footer>
+  <script src="script.js"></script>
+</body>
+</html>

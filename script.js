@@ -21,3 +21,13 @@ const observer = new IntersectionObserver((entries) => {
 
 // On surveille la présentation et chaque section de la page.
 document.querySelectorAll(".hero, .section").forEach((el) => observer.observe(el));
+
+// 3) Barre de menu : invisible en haut de page, elle apparaît
+//    dès qu'on commence à descendre (plus de 40 px de défilement),
+//    et disparaît quand on remonte tout en haut.
+const nav = document.querySelector(".nav");
+function updateNav() {
+  nav.classList.toggle("nav-visible", window.scrollY > 40);
+}
+window.addEventListener("scroll", updateNav, { passive: true });
+updateNav(); // état correct dès le chargement (ex. page rechargée au milieu)

@@ -247,3 +247,58 @@ main { width: min(960px, calc(100% - 40px)); margin: 0 auto; }
 .project-details h4 { font-size: 15px; margin: 16px 0 6px; }
 .project-details p, .project-details li { color: var(--text-soft); font-size: 15px; }
 .project-details ul { padding-left: 20px; }
+
+/* ===== Menu caché en haut, visible au défilement =====
+   Par défaut (en haut de page) la barre est invisible et ne bloque
+   pas les clics. Dès qu'on descend, script.js ajoute .nav-visible
+   et elle apparaît en douceur (fondu + légère descente). */
+.nav {
+  opacity: 0;
+  transform: translate(-50%, -16px);
+  pointer-events: none;
+  transition: opacity 0.35s ease, transform 0.35s ease;
+}
+.nav.nav-visible {
+  opacity: 1;
+  transform: translate(-50%, 0);
+  pointer-events: auto;
+}
+
+/* ===== Projets élargis =====
+   Page un peu plus large et cartes projets plus grandes,
+   images au même ratio, alignées desktop et mobile. */
+main { width: min(1120px, calc(100% - 40px)); }
+.nav { width: min(1120px, calc(100% - 24px)); }
+.grid-projects { gap: 24px; }
+.project-card { text-decoration: none; color: var(--text); padding-bottom: 32px; }
+.project-card > *:not(.project-img) { margin-left: 32px; margin-right: 32px; }
+.project-card h3 { font-size: 22px; }
+.project-card p { font-size: 16px; }
+.project-img { aspect-ratio: 16 / 10; margin-bottom: 28px; }
+.project-link { margin-top: auto; padding-top: 18px; color: var(--accent); font-size: 15px; font-weight: 500; }
+.project-card:hover .project-link { text-decoration: underline; }
+
+/* ===== Page dédiée à un projet ===== */
+.project-page { padding-top: 72px; }
+.back-link { margin: 18px 0; }
+.back-link a { color: var(--accent); text-decoration: none; font-size: 15px; }
+.back-link a:hover { text-decoration: underline; }
+.project-title { font-size: clamp(34px, 6vw, 54px); line-height: 1.1; letter-spacing: -0.03em; margin-bottom: 16px; }
+.project-intro { color: var(--text-soft); font-size: 19px; max-width: 760px; margin-bottom: 28px; }
+.project-hero-img {
+  display: block; width: 100%; aspect-ratio: 16 / 9;
+  object-fit: cover; object-position: center;
+  border-radius: var(--radius); border: 1px solid var(--border);
+  background: #fff; margin-bottom: 24px;
+}
+.project-page .project-role { margin-top: 16px; }
+.project-body { margin-top: 28px; }
+.project-body h2 { font-size: 24px; letter-spacing: -0.02em; margin: 28px 0 10px; }
+.project-body h2:first-child { margin-top: 0; }
+.project-body p, .project-body li { color: var(--text-soft); font-size: 16px; }
+.project-body ul { padding-left: 22px; }
+.project-body li + li { margin-top: 6px; }
+@media (max-width: 640px) {
+  .project-page { padding-top: 48px; }
+  .project-hero-img { aspect-ratio: 4 / 3; }
+}

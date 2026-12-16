@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <!-- Page dédiée au projet : Robot porte-matériel autonome — même style que l'accueil -->
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Robot porte-matériel autonome — Simon Pham Francheteau</title>
+  <meta name="description" content="Robot chariot autonome suivant un tracé au sol grâce à des capteurs infrarouges.">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- Barre de menu : invisible en haut, apparaît au défilement (script.js) -->
+  <header class="nav">
+    <a class="nav-name" href="index.html">Simon Pham Francheteau</a>
+    <nav>
+      <a href="index.html#apropos">À propos</a>
+      <a href="index.html#competences">Compétences</a>
+      <a href="index.html#parcours">Parcours</a>
+      <a href="index.html#projets">Projets</a>
+      <a href="index.html#contact">Contact</a>
+    </nav>
+  </header>
+
+  <main id="top" class="project-page">
+    <p class="back-link"><a href="index.html#projets">← Retour aux projets</a></p>
+    <section class="section visible">
+      <p class="project-date">2023 — 2024 · Projet STI2D</p>
+      <h1 class="project-title">Robot porte-matériel autonome</h1>
+      <p class="project-intro">Robot chariot capable de suivre un tracé au sol grâce à des capteurs infrarouges, avec gestion fluide des courbes et des phases d'accélération. Pensé pour les flux logistiques en milieu professionnel.</p>
+      <img class="project-hero-img" src="https://raw.githubusercontent.com/simonpham44/PORTFOLIO/main/chariot.png" alt="Modélisation 3D du chariot autonome, vu de côté">
+      <ul class="tags project-tags"><li>SolidWorks</li><li>Infrarouge</li><li>GANTT</li><li>Robotique</li></ul>
+      <p class="project-role">Mon rôle : conception mécatronique, modélisation 3D sous SolidWorks et planification.</p>
+      <p class="project-doc"><a href="https://github.com/simonpham44/PORTFOLIO/blob/main/projet%20chariot.pdf" target="_blank" rel="noopener">↗ Rapport du projet chariot (PDF)</a></p>
+      <div class="card project-body">
+        <h2>Contexte &amp; problématique</h2>
+        <p>Concevoir un système robotisé de transport de matériel (notamment d'ouvrages) répondant à des contraintes strictes d'autonomie, de sécurité, de consommation et d'accessibilité PMR.</p>
+        <h2>Cahier des charges principal</h2>
+        <ul>
+          <li>Vitesse cible ≈ 3,5 km/h.</li>
+          <li>Consommation maîtrisée (~0,5 kW/h).</li>
+          <li>Autonomie minimum : 4 heures.</li>
+          <li>Effort moteur minimal (longévité, fiabilité).</li>
+          <li>Protection du chargement face à l'environnement.</li>
+          <li>Conformité aux normes PMR.</li>
+          <li>Pilotable à distance dans les quatre directions.</li>
+        </ul>
+        <h2>Démarche d'ingénierie</h2>
+        <ul>
+          <li><strong>Analyse</strong> — décodage du cahier des charges, brainstorming, croquis, classement OEFD.</li>
+          <li><strong>Conception préliminaire</strong> — dessins de pièces, choix des sous-systèmes.</li>
+          <li><strong>Conception détaillée</strong> — modélisation et simulation sous SolidWorks.</li>
+          <li><strong>Prototypage</strong> — maquettage électrique « La Parallèle » : alimentation, moteurs, relais Schneider (AGV2ME08).</li>
+          <li><strong>Pilotage &amp; code</strong> — programmation des entrées/sorties (Python / microcontrôleur) pour le suivi de ligne et la commande des actionneurs.</li>
+          <li><strong>Validation</strong> — tests fonctionnels et planification suivie via diagramme de GANTT.</li>
+        </ul>
+        <h2>Solutions techniques retenues</h2>
+        <ul>
+          <li><strong>Sécurité</strong> — capteurs + barre de sécurité (score OEFD 6/8).</li>
+          <li><strong>Commande</strong> — trajet programmé prioritaire (score 8) + télécommande filaire de secours.</li>
+          <li><strong>Déplacement</strong> — roues motrices avec moteur électrique (score 7), meilleur compromis vitesse / autonomie.</li>
+        </ul>
+        <h2>Mon rôle</h2>
+        <p>Conception mécatronique, modélisation 3D sous SolidWorks, planification GANTT, intégration du suivi de ligne infrarouge.</p>
+      </div>
+      <p class="back-link"><a href="index.html#projets">← Retour aux projets</a></p>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <p>© <span id="year">2026</span> Simon Pham Francheteau — Nantes</p>
+  </footer>
+  <script src="script.js"></script>
+</body>
+</html>
