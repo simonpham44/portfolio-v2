@@ -302,3 +302,83 @@ main { width: min(1120px, calc(100% - 40px)); }
   .project-page { padding-top: 48px; }
   .project-hero-img { aspect-ratio: 4 / 3; }
 }
+
+/* ===== Fenêtres pop-up des projets =====
+   Balise <dialog> : fenêtre centrée façon Apple, fond flouté,
+   coins très arrondis, ombre douce. Le contenu défile dedans. */
+.project-dialog {
+  width: min(860px, calc(100% - 32px));
+  max-height: calc(100dvh - 48px);
+  margin: auto;                 /* centrée horizontalement et verticalement */
+  padding: 0;
+  border: 1px solid rgba(255, 255, 255, 0.65);
+  border-radius: 28px;
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(24px) saturate(180%);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  box-shadow: 0 32px 80px rgba(0, 0, 0, 0.28);
+  color: var(--text);
+  overflow-y: auto;             /* défilement interne si le contenu est long */
+  overscroll-behavior: contain;
+}
+/* Fond assombri et flouté derrière la fenêtre */
+.project-dialog::backdrop {
+  background: rgba(0, 0, 0, 0.35);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+/* Apparition douce : fondu + légère montée, comme les feuilles Apple */
+.project-dialog[open] { animation: dialog-in 0.32s cubic-bezier(0.22, 1, 0.36, 1); }
+.project-dialog[open]::backdrop { animation: dialog-fade 0.32s ease; }
+@keyframes dialog-in {
+  from { opacity: 0; transform: translateY(24px) scale(0.98); }
+  to   { opacity: 1; transform: none; }
+}
+@keyframes dialog-fade { from { opacity: 0; } to { opacity: 1; } }
+/* Respecte le réglage « réduire les animations » du système */
+@media (prefers-reduced-motion: reduce) {
+  .project-dialog[open], .project-dialog[open]::backdrop { animation: none; }
+}
+/* Bouton fermer : rond en verre, collé en haut à droite pendant le défilement */
+.dialog-close {
+  position: sticky;
+  top: 16px;
+  float: right;
+  margin: 16px 16px -56px 0;    /* par-dessus l'image, sans la décaler */
+  width: 40px; height: 40px;
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.75);
+  backdrop-filter: blur(16px) saturate(180%);
+  -webkit-backdrop-filter: blur(16px) saturate(180%);
+  color: var(--text);
+  font-size: 22px; line-height: 1;
+  cursor: pointer;
+  z-index: 2;
+}
+.dialog-close:hover { background: rgba(255, 255, 255, 0.95); }
+.dialog-close:focus-visible, .project-card:focus-visible {
+  outline: 3px solid var(--accent); outline-offset: 3px;
+}
+.dialog-img {
+  display: block; width: 100%; aspect-ratio: 16 / 9;
+  object-fit: cover; object-position: center;
+  background: #fff;
+}
+.dialog-content { padding: 32px 40px 40px; }
+.dialog-title { font-size: clamp(28px, 5vw, 42px); line-height: 1.12; letter-spacing: -0.03em; margin-bottom: 14px; }
+.dialog-content .project-intro { margin-bottom: 20px; }
+.dialog-content .project-role { margin-top: 16px; }
+.dialog-body { margin-top: 8px; }
+.dialog-body h3 { font-size: 21px; letter-spacing: -0.01em; margin: 28px 0 10px; }
+.dialog-body p, .dialog-body li { color: var(--text-soft); font-size: 16px; }
+.dialog-body ul { padding-left: 22px; }
+.dialog-body li + li { margin-top: 6px; }
+/* Mobile : fenêtre presque plein écran, marges réduites */
+@media (max-width: 640px) {
+  .project-dialog { width: calc(100% - 20px); max-height: calc(100dvh - 20px); border-radius: 24px; }
+  .dialog-img { aspect-ratio: 4 / 3; }
+  .dialog-content { padding: 24px 22px 32px; }
+}
+/* Page figée derrière la fenêtre ouverte */
+body.dialog-open { overflow: hidden; }

@@ -31,3 +31,44 @@ function updateNav() {
 }
 window.addEventListener("scroll", updateNav, { passive: true });
 updateNav(); // état correct dès le chargement (ex. page rechargée au milieu)
+
+// 4) Fenêtres pop-up des projets.
+//    Un clic sur une carte ouvre la fenêtre <dialog> correspondante
+//    au lieu d'aller sur la page du projet (qui reste le repli
+//    si JavaScript est désactivé).
+//    Fermeture : bouton ×, touche Échap (intégrée à <dialog>)
+//    ou clic en dehors de la fenêtre.
+let lastCard = null; // carte cliquée, pour y remettre le focus à la fermeture
+
+document.querySelectorAll("[data-project]").forEach((card) => {
+  card.addEventListener("click", (event) => {
+    const dialog = document.getElementById(card.dataset.project);
+    if (!dialog || typeof dialog.showModal !== "function") return; // repli : lien normal
+    event.preventDefault();
+    lastCard = card;
+    dialog.showModal();
+    document.body.classList.add("dialog-open"); // fige la page derrière
+    dialog.querySelector(".dialog-close").focus(); // focus accessible dès l'ouverture
+  });
+});
+
+document.querySelectorAll(".project-dialog").forEach((dialog) => {
+  // Bouton ×
+  dialog.querySelector(".dialog-close").addEventListener("click", () => dialog.close());
+
+  // Clic en dehors : si le clic tombe hors du rectangle de la fenêtre,
+  // c'est le fond assombri, donc on ferme.
+  dialog.addEventListener("click", (event) => {
+    const rect = dialog.getBoundingClientRect();
+    const outside = event.clientX < rect.left || event.clientX > rect.right ||
+                    event.clientY < rect.top || event.clientY > rect.bottom;
+    if (outside) dialog.close();
+  });
+
+  // À la fermeture (×, Échap ou clic extérieur) :
+  // on défige la page et on rend le focus à la carte cliquée.
+  dialog.addEventListener("close", () => {
+    document.body.classList.remove("dialog-open");
+    if (lastCard) lastCard.focus();
+  });
+});

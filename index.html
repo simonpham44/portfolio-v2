@@ -149,7 +149,7 @@
       <h2>Projets</h2>
       <div class="grid grid-projects">
 
-        <a class="card project-card" href="projet-baudrier.html">
+        <a class="card project-card" href="projet-baudrier.html" data-project="dialog-baudrier" aria-haspopup="dialog">
           <img class="project-img" loading="lazy"
                src="https://images.unsplash.com/photo-1581092160562-40aa08e78837?auto=format&amp;fit=crop&amp;w=1200&amp;q=80"
                alt="Ingénieur travaillant sur un équipement électronique">
@@ -163,7 +163,7 @@
           <span class="project-link">Voir le projet →</span>
         </a>
 
-        <a class="card project-card" href="projet-chariot.html">
+        <a class="card project-card" href="projet-chariot.html" data-project="dialog-chariot" aria-haspopup="dialog">
           <img class="project-img" loading="lazy" src="https://raw.githubusercontent.com/simonpham44/PORTFOLIO/main/chariot.png"
                alt="Modélisation 3D du chariot autonome, vu de côté">
           <p class="project-date">2023 — 2024 · Projet STI2D</p>
@@ -176,7 +176,7 @@
           <span class="project-link">Voir le projet →</span>
         </a>
 
-        <a class="card project-card" href="projet-sumo.html">
+        <a class="card project-card" href="projet-sumo.html" data-project="dialog-sumo" aria-haspopup="dialog">
           <img class="project-img" loading="lazy" src="https://raw.githubusercontent.com/simonpham44/PORTFOLIO/main/robotsumo.JPG"
                alt="Robot sumo autonome sur le Dohyo">
           <p class="project-date">2021 — 2022</p>
@@ -212,6 +212,105 @@
   <footer class="footer">
     <p>© <span id="year">2026</span> Simon Pham Francheteau — Nantes</p>
   </footer>
+
+  <!-- ===== Fenêtres pop-up des projets =====
+       Un clic sur une carte ouvre la fenêtre correspondante
+       (balise <dialog> : fermeture avec Échap intégrée).
+       Sans JavaScript, les cartes mènent aux pages projet-*.html. -->
+  <dialog class="project-dialog" id="dialog-baudrier" aria-labelledby="dialog-baudrier-title">
+    <button class="dialog-close" type="button" aria-label="Fermer">×</button>
+    <img class="dialog-img" src="https://images.unsplash.com/photo-1581092160562-40aa08e78837?auto=format&amp;fit=crop&amp;w=1600&amp;q=80" alt="Ingénieur travaillant sur un équipement électronique">
+    <div class="dialog-content">
+      <p class="project-date">2024 — 2025 · Projet phare</p>
+      <h2 class="dialog-title" id="dialog-baudrier-title">Baudrier à reconnaissance vocale &amp; IA</h2>
+      <p class="project-intro">Assistance connectée mains-libres pour les couvreurs sur les chantiers : poser des questions techniques à une IA ou contrôler des modules sans lâcher ses outils.</p>
+      <ul class="tags project-tags"><li>Arduino</li><li>Bluetooth HC-05</li><li>API ChatGPT</li><li>IoT</li></ul>
+      <p class="project-role">Mon rôle : conception du circuit électronique et supervision du prototype.</p>
+      <div class="dialog-body">
+        <h3>Contexte</h3>
+        <p>Sur les chantiers de couverture, les artisans manipulent des outils en hauteur tout en ayant besoin d'informations techniques (cotes, fiches produits, procédures de sécurité). Lâcher ses outils pour consulter un téléphone est dangereux et chronophage.</p>
+        <h3>Solution</h3>
+        <p>Un baudrier de sécurité augmenté, équipé d'un module audio et d'un microphone connecté à un assistant IA via Bluetooth. L'artisan parle, une question est envoyée à l'API ChatGPT, et la réponse est lue à voix haute, mains libres.</p>
+        <h3>Architecture technique</h3>
+        <ul>
+          <li>Module Arduino embarqué dans la sangle, alimenté sur batterie LiPo.</li>
+          <li>Liaison Bluetooth HC-05 vers smartphone (relais).</li>
+          <li>API ChatGPT pour la compréhension naturelle et la génération de réponses.</li>
+          <li>Synthèse vocale pour le retour audio.</li>
+        </ul>
+        <h3>Mon rôle &amp; résultat</h3>
+        <p>Conception du circuit électronique (schéma, choix des composants, intégration), supervision technique du prototype et validation des tests terrain. Prototype fonctionnel validé en conditions simulées, retenu comme projet phare de la classe.</p>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog class="project-dialog" id="dialog-chariot" aria-labelledby="dialog-chariot-title">
+    <button class="dialog-close" type="button" aria-label="Fermer">×</button>
+    <img class="dialog-img" src="https://raw.githubusercontent.com/simonpham44/PORTFOLIO/main/chariot.png" alt="Modélisation 3D du chariot autonome, vu de côté">
+    <div class="dialog-content">
+      <p class="project-date">2023 — 2024 · Projet STI2D</p>
+      <h2 class="dialog-title" id="dialog-chariot-title">Robot porte-matériel autonome</h2>
+      <p class="project-intro">Robot chariot capable de suivre un tracé au sol grâce à des capteurs infrarouges, avec gestion fluide des courbes et des phases d'accélération. Pensé pour les flux logistiques en milieu professionnel.</p>
+      <ul class="tags project-tags"><li>SolidWorks</li><li>Infrarouge</li><li>GANTT</li><li>Robotique</li></ul>
+      <p class="project-role">Mon rôle : conception mécatronique, modélisation 3D sous SolidWorks et planification.</p>
+      <p class="project-doc"><a href="https://github.com/simonpham44/PORTFOLIO/blob/main/projet%20chariot.pdf" target="_blank" rel="noopener">↗ Rapport du projet chariot (PDF)</a></p>
+      <div class="dialog-body">
+        <h3>Contexte &amp; problématique</h3>
+        <p>Concevoir un système robotisé de transport de matériel (notamment d'ouvrages) répondant à des contraintes strictes d'autonomie, de sécurité, de consommation et d'accessibilité PMR.</p>
+        <h3>Cahier des charges principal</h3>
+        <ul>
+          <li>Vitesse cible ≈ 3,5 km/h.</li>
+          <li>Consommation maîtrisée (~0,5 kW/h).</li>
+          <li>Autonomie minimum : 4 heures.</li>
+          <li>Effort moteur minimal (longévité, fiabilité).</li>
+          <li>Protection du chargement face à l'environnement.</li>
+          <li>Conformité aux normes PMR.</li>
+          <li>Pilotable à distance dans les quatre directions.</li>
+        </ul>
+        <h3>Démarche d'ingénierie</h3>
+        <ul>
+          <li><strong>Analyse</strong> — décodage du cahier des charges, brainstorming, croquis, classement OEFD.</li>
+          <li><strong>Conception préliminaire</strong> — dessins de pièces, choix des sous-systèmes.</li>
+          <li><strong>Conception détaillée</strong> — modélisation et simulation sous SolidWorks.</li>
+          <li><strong>Prototypage</strong> — maquettage électrique « La Parallèle » : alimentation, moteurs, relais Schneider (AGV2ME08).</li>
+          <li><strong>Pilotage &amp; code</strong> — programmation des entrées/sorties (Python / microcontrôleur) pour le suivi de ligne et la commande des actionneurs.</li>
+          <li><strong>Validation</strong> — tests fonctionnels et planification suivie via diagramme de GANTT.</li>
+        </ul>
+        <h3>Solutions techniques retenues</h3>
+        <ul>
+          <li><strong>Sécurité</strong> — capteurs + barre de sécurité (score OEFD 6/8).</li>
+          <li><strong>Commande</strong> — trajet programmé prioritaire (score 8) + télécommande filaire de secours.</li>
+          <li><strong>Déplacement</strong> — roues motrices avec moteur électrique (score 7), meilleur compromis vitesse / autonomie.</li>
+        </ul>
+        <h3>Mon rôle</h3>
+        <p>Conception mécatronique, modélisation 3D sous SolidWorks, planification GANTT, intégration du suivi de ligne infrarouge.</p>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog class="project-dialog" id="dialog-sumo" aria-labelledby="dialog-sumo-title">
+    <button class="dialog-close" type="button" aria-label="Fermer">×</button>
+    <img class="dialog-img" src="https://raw.githubusercontent.com/simonpham44/PORTFOLIO/main/robotsumo.JPG" alt="Robot sumo autonome sur le Dohyo">
+    <div class="dialog-content">
+      <p class="project-date">2021 — 2022</p>
+      <h2 class="dialog-title" id="dialog-sumo-title">Robot de combat autonome — Sumo</h2>
+      <p class="project-intro">Robot autonome conçu pour éjecter ses adversaires du Dohyo. Capteurs de contraste pour détecter les bords et éviter les sorties de piste accidentelles.</p>
+      <ul class="tags project-tags"><li>Scratch</li><li>Google SketchUp</li><li>Impression 3D</li></ul>
+      <p class="project-role">Mon rôle : algorithme, design 3D et impression.</p>
+      <div class="dialog-body">
+        <h3>Contexte</h3>
+        <p>Compétition de robotique scolaire (Sumo) : deux robots autonomes s'affrontent dans un Dohyo circulaire, l'objectif étant d'éjecter l'adversaire sans sortir soi-même.</p>
+        <h3>Solution</h3>
+        <ul>
+          <li>Châssis imprimé en 3D, design réalisé sous Google SketchUp.</li>
+          <li>Capteurs de contraste pour détecter le bord du Dohyo.</li>
+          <li>Algorithme de patrouille / attaque programmé en Scratch.</li>
+        </ul>
+        <h3>Mon rôle</h3>
+        <p>Conception du design 3D, programmation de la stratégie, fabrication et tests itératifs.</p>
+      </div>
+    </div>
+  </dialog>
 
   <script src="script.js"></script>
 </body>
