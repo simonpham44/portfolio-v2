@@ -1,0 +1,168 @@
+/* ============================================================
+   Style du portfolio — inspiré de la DA Apple, en version sobre :
+   fond clair, texte noir, beaucoup d'espace, cartes en verre
+   dépoli (Liquid Glass) avec un léger flou d'arrière-plan.
+   ============================================================ */
+
+/* Variables : toutes les couleurs et mesures au même endroit,
+   comme ça on peut tout changer en modifiant quelques lignes. */
+:root {
+  --bg: #f5f5f7;            /* fond gris très clair, comme apple.com */
+  --text: #1d1d1f;          /* texte presque noir */
+  --text-soft: #6e6e73;     /* texte secondaire gris */
+  --accent: #0066cc;        /* bleu des liens Apple */
+  --card: rgba(255, 255, 255, 0.65); /* blanc translucide des cartes */
+  --border: rgba(0, 0, 0, 0.08);
+  --radius: 20px;
+}
+
+/* Réglages de base pour toute la page */
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+html { scroll-behavior: smooth; } /* défilement doux vers les sections */
+
+body {
+  font-family: -apple-system, "SF Pro Text", "Helvetica Neue", Arial, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Deux halos de couleur très discrets derrière le contenu,
+   c'est eux qui donnent l'effet verre aux cartes translucides. */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background:
+    radial-gradient(600px 400px at 15% 0%, rgba(0, 122, 255, 0.12), transparent 70%),
+    radial-gradient(600px 400px at 85% 20%, rgba(175, 82, 222, 0.10), transparent 70%);
+}
+
+/* ===== Barre de navigation ===== */
+.nav {
+  position: fixed;
+  top: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(960px, calc(100% - 24px));
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  padding: 12px 20px;
+  /* Effet Liquid Glass : fond translucide + flou de ce qu'il y a derrière */
+  background: rgba(255, 255, 255, 0.55);
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  z-index: 10;
+}
+.nav-name { font-weight: 600; color: var(--text); text-decoration: none; white-space: nowrap; }
+.nav nav { display: flex; gap: 18px; }
+.nav nav a { color: var(--text-soft); text-decoration: none; font-size: 14px; }
+.nav nav a:hover { color: var(--text); }
+
+/* Sur petit écran, on garde seulement le nom et le lien Contact */
+@media (max-width: 640px) {
+  .nav nav a:not(:last-child) { display: none; }
+}
+
+/* ===== Mise en page générale ===== */
+main { width: min(960px, calc(100% - 40px)); margin: 0 auto; }
+.section { padding: 48px 0 8px; }
+.section h2 { font-size: 32px; letter-spacing: -0.02em; margin-bottom: 20px; }
+
+/* ===== Présentation (hero) ===== */
+.hero { padding: 160px 0 64px; text-align: center; }
+.hero-badge {
+  display: inline-block;
+  padding: 5px 14px;
+  font-size: 13px;
+  color: #1a7f37;
+  background: rgba(52, 199, 89, 0.14);
+  border-radius: 999px;
+  margin-bottom: 24px;
+}
+.hero h1 { font-size: clamp(40px, 7vw, 64px); line-height: 1.08; letter-spacing: -0.03em; }
+.hero-text { max-width: 560px; margin: 20px auto 32px; color: var(--text-soft); font-size: 19px; }
+.hero-actions { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+
+/* Boutons en pilule, comme sur apple.com */
+.button {
+  padding: 11px 22px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.7);
+  border: 1px solid var(--border);
+  color: var(--accent);
+  text-decoration: none;
+  font-size: 15px;
+}
+.button-primary { background: #0071e3; border-color: transparent; color: #fff; }
+.button:hover { opacity: 0.85; }
+
+/* ===== Cartes en verre ===== */
+.card {
+  background: var(--card);
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 28px;
+}
+.card p + p { margin-top: 14px; }
+.card h3 { font-size: 19px; margin-bottom: 14px; letter-spacing: -0.01em; }
+
+/* Grilles : les cartes se placent toutes seules selon la largeur */
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
+
+/* Chiffres clés de la section À propos */
+.facts { display: flex; gap: 40px; list-style: none; margin-top: 24px; flex-wrap: wrap; }
+.facts li { display: flex; flex-direction: column; }
+.facts strong { font-size: 26px; letter-spacing: -0.02em; }
+.facts span { color: var(--text-soft); font-size: 13px; }
+
+/* Étiquettes de compétences */
+.tags { list-style: none; display: flex; flex-wrap: wrap; gap: 8px; }
+.tags li {
+  padding: 5px 12px;
+  font-size: 14px;
+  background: rgba(0, 0, 0, 0.05);
+  border-radius: 999px;
+}
+
+/* ===== Parcours ===== */
+.step { display: grid; grid-template-columns: 150px 1fr; gap: 20px; padding: 18px 0; }
+.step + .step { border-top: 1px solid var(--border); }
+.step-date { color: var(--text-soft); font-size: 14px; padding-top: 3px; }
+.step h3 { margin-bottom: 6px; }
+.step p { color: var(--text-soft); }
+@media (max-width: 640px) { .step { grid-template-columns: 1fr; gap: 4px; } }
+
+.hobbies { color: var(--text-soft); margin-top: 18px; font-size: 15px; }
+
+/* ===== Projets ===== */
+.project-date { color: var(--text-soft); font-size: 13px; margin-bottom: 8px; }
+.project-role { color: var(--text-soft); font-size: 15px; }
+
+/* ===== Recommandations ===== */
+.quote p { font-size: 16px; }
+.quote footer { margin-top: 16px; color: var(--text-soft); font-size: 14px; }
+
+/* ===== Contact ===== */
+.contact p { display: flex; gap: 16px; padding: 10px 0; flex-wrap: wrap; }
+.contact p + p { border-top: 1px solid var(--border); margin-top: 0; }
+.contact span { width: 110px; color: var(--text-soft); }
+.contact a { color: var(--accent); text-decoration: none; }
+.contact a:hover { text-decoration: underline; }
+
+/* ===== Pied de page ===== */
+.footer { text-align: center; color: var(--text-soft); font-size: 13px; padding: 64px 0 40px; }
+
+/* Apparition douce des sections quand on fait défiler la page.
+   La classe .visible est ajoutée par script.js. */
+.section, .hero { opacity: 0; transform: translateY(16px); transition: opacity 0.6s ease, transform 0.6s ease; }
+.section.visible, .hero.visible { opacity: 1; transform: none; }

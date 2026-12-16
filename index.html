@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <!-- ============================================================
+       Portfolio de Simon Pham Francheteau — version 2
+       Site volontairement simple : un seul fichier HTML pour le
+       contenu, un fichier CSS pour le style, un fichier JS pour
+       les petites interactions. Aucun framework.
+       ============================================================ -->
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Simon Pham Francheteau — Portfolio</title>
+  <meta name="description" content="Étudiant en BUT Informatique à Nantes. Développement logiciel, bases de données et réseaux.">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- Barre de navigation : fixe en haut, effet verre dépoli -->
+  <header class="nav">
+    <a class="nav-name" href="#top">Simon Pham Francheteau</a>
+    <nav>
+      <a href="#apropos">À propos</a>
+      <a href="#competences">Compétences</a>
+      <a href="#parcours">Parcours</a>
+      <a href="#projets">Projets</a>
+      <a href="#contact">Contact</a>
+    </nav>
+  </header>
+
+  <main id="top">
+
+    <!-- ===== Présentation ===== -->
+    <section class="hero">
+      <p class="hero-badge">Ouvert aux stages</p>
+      <h1>Étudiant en BUT<br>Informatique à Nantes.</h1>
+      <p class="hero-text">
+        Je me forme aux fondamentaux du numérique : développement logiciel,
+        gestion de données et infrastructures réseaux.
+      </p>
+      <div class="hero-actions">
+        <a class="button button-primary" href="#projets">Voir mes projets</a>
+        <a class="button" href="https://github.com/simonpham44/PORTFOLIO/blob/main/cv.pdf">Télécharger mon CV</a>
+      </div>
+    </section>
+
+    <!-- ===== À propos ===== -->
+    <section id="apropos" class="section">
+      <h2>À propos</h2>
+      <div class="card">
+        <p>
+          Passionné par l'innovation technologique et fort d'un Baccalauréat
+          STI2D (option SIN) obtenu avec mention au Lycée Livet, je développe
+          mes compétences en ingénierie logicielle au sein du BUT Informatique
+          de Nantes.
+        </p>
+        <p>
+          Mon but : partir d'une problématique réelle sur le terrain pour
+          concevoir une architecture technique fiable, optimisée et centrée
+          sur l'utilisateur.
+        </p>
+        <!-- Petits chiffres clés, repris de l'ancien portfolio -->
+        <ul class="facts">
+          <li><strong>2</strong><span>diplômes obtenus</span></li>
+          <li><strong>Nantes</strong><span>basé à</span></li>
+          <li><strong>2026</strong><span>année en cours</span></li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ===== Compétences : 4 cartes simples ===== -->
+    <section id="competences" class="section">
+      <h2>Compétences</h2>
+      <div class="grid">
+        <article class="card">
+          <h3>Programmation</h3>
+          <ul class="tags">
+            <li>HTML / CSS</li><li>Python</li><li>C / C++</li>
+            <li>JavaScript</li><li>SQL</li><li>Go</li>
+          </ul>
+        </article>
+        <article class="card">
+          <h3>Architecture logicielle</h3>
+          <ul class="tags">
+            <li>UML</li><li>Tests unitaires (JUnit)</li>
+            <li>Circuits séquentiels</li><li>Logism</li><li>GitLab</li>
+          </ul>
+        </article>
+        <article class="card">
+          <h3>Système &amp; réseau</h3>
+          <ul class="tags">
+            <li>Linux</li><li>TCP/IP</li><li>Ubuntu</li>
+            <li>DHCP</li><li>Wireshark</li><li>DNS</li>
+          </ul>
+        </article>
+        <article class="card">
+          <h3>Outils &amp; méthode</h3>
+          <ul class="tags">
+            <li>Agile / Scrum</li><li>SolidWorks</li><li>IntelliJ</li>
+            <li>VS Code</li><li>JetBrains</li><li>Postman</li>
+          </ul>
+        </article>
+      </div>
+    </section>
+
+    <!-- ===== Parcours : liste chronologique simple ===== -->
+    <section id="parcours" class="section">
+      <h2>Parcours</h2>
+      <div class="card">
+        <div class="step">
+          <p class="step-date">2024 — en cours</p>
+          <div>
+            <h3>BUT Informatique — IUT de Nantes</h3>
+            <p>Développement logiciel, bases de données, réseaux, conception
+               orientée objet et applications avec IHM. Projets en équipe sur
+               des cas concrets.</p>
+          </div>
+        </div>
+        <div class="step">
+          <p class="step-date">2024</p>
+          <div>
+            <h3>Baccalauréat STI2D, option SIN — Lycée Livet, Nantes</h3>
+            <p>Mention Assez Bien. Sciences et Technologies de l'Industrie,
+               spécialisation Systèmes d'Information &amp; Numérique.</p>
+          </div>
+        </div>
+        <div class="step">
+          <p class="step-date">2021</p>
+          <div>
+            <h3>Brevet des collèges</h3>
+            <p>Mention Assez Bien.</p>
+          </div>
+        </div>
+      </div>
+      <!-- Loisirs, en une ligne discrète -->
+      <p class="hobbies">En dehors du code : VTT, volley-ball, natation (8 ans à l'ASPTT), solfège et danse du dragon.</p>
+    </section>
+
+    <!-- ===== Projets : une carte par projet ===== -->
+    <section id="projets" class="section">
+      <h2>Projets</h2>
+      <div class="grid grid-projects">
+
+        <article class="card">
+          <p class="project-date">2024 — 2025 · Projet phare</p>
+          <h3>Baudrier IA</h3>
+          <p>Assistance connectée mains-libres pour les couvreurs sur les
+             chantiers : poser des questions techniques à une IA sans lâcher
+             ses outils. Module Arduino, Bluetooth HC-05, API ChatGPT et
+             synthèse vocale.</p>
+          <p class="project-role">Mon rôle : conception du circuit électronique et supervision du prototype.</p>
+        </article>
+
+        <article class="card">
+          <p class="project-date">2023 — 2024</p>
+          <h3>Chariot autonome</h3>
+          <p>Robot chariot capable de suivre un tracé au sol grâce à des
+             capteurs infrarouges, avec gestion des courbes et des phases
+             d'accélération. Pensé pour les flux logistiques.</p>
+          <p class="project-role">Mon rôle : conception mécatronique, modélisation 3D sous SolidWorks et planification.</p>
+        </article>
+
+        <article class="card">
+          <p class="project-date">2021 — 2022</p>
+          <h3>Robot Sumo</h3>
+          <p>Robot autonome conçu pour éjecter ses adversaires du Dohyo.
+             Capteurs de contraste pour détecter les bords, châssis imprimé
+             en 3D.</p>
+          <p class="project-role">Mon rôle : algorithme, design 3D et impression.</p>
+        </article>
+
+      </div>
+    </section>
+
+    <!-- ===== Recommandations ===== -->
+    <section class="section">
+      <h2>Recommandations</h2>
+      <div class="grid">
+        <blockquote class="card quote">
+          <p>« Une participation active et constructive au sein du groupe.
+              Simon s'est montré motivé et volontaire. »</p>
+          <footer>Enseignant — IUT de Nantes</footer>
+        </blockquote>
+        <blockquote class="card quote">
+          <p>« Persévérant et motivé, Simon s'implique à fond dans ses projets
+              et encourage naturellement son équipe à se dépasser. »</p>
+          <footer>Camarade de promotion — BUT Informatique</footer>
+        </blockquote>
+        <blockquote class="card quote">
+          <p>« Une approche originale et pertinente pour répondre à la
+              problématique du projet, avec créativité et respect des
+              contraintes. »</p>
+          <footer>Professeur — Lycée Livet, spécialité SIN</footer>
+        </blockquote>
+      </div>
+    </section>
+
+    <!-- ===== Contact ===== -->
+    <section id="contact" class="section">
+      <h2>Contact</h2>
+      <div class="card contact">
+        <p><span>Email</span><a href="mailto:simon.phamfrancheteau@gmail.com">simon.phamfrancheteau@gmail.com</a></p>
+        <p><span>Téléphone</span><a href="tel:+33699401930">06 99 40 19 30</a></p>
+        <p><span>Localisation</span>Nantes, France</p>
+        <p><span>Liens</span>
+          <a href="https://github.com/simonpham44">GitHub</a> ·
+          <a href="https://www.linkedin.com">LinkedIn</a>
+        </p>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Pied de page minimal -->
+  <footer class="footer">
+    <p>© <span id="year">2026</span> Simon Pham Francheteau — Nantes</p>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
