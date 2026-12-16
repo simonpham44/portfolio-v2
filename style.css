@@ -41,6 +41,28 @@ body::before {
     radial-gradient(600px 400px at 85% 20%, rgba(175, 82, 222, 0.10), transparent 70%);
 }
 
+/* Logos des langages en fond : fixes, très effacés, en vrac sur
+   les côtés. Ils ne doivent jamais gêner la lecture : faible
+   opacité, aucun clic capté, derrière tout le contenu. */
+.lang-bg {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;        /* aucun débordement horizontal */
+  pointer-events: none;    /* les clics passent au travers */
+}
+.lang-logo {
+  position: absolute;
+  opacity: 0.09;           /* à peine visible sur le fond clair */
+  filter: saturate(0.7);   /* couleurs adoucies */
+}
+/* Le contenu passe toujours au-dessus des logos de fond */
+main { position: relative; z-index: 1; }
+/* Sur mobile, logos plus discrets encore */
+@media (max-width: 640px) {
+  .lang-logo { opacity: 0.06; }
+}
+
 /* ===== Barre de navigation ===== */
 .nav {
   position: fixed;
