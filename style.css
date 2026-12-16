@@ -168,18 +168,36 @@ main { width: min(960px, calc(100% - 40px)); margin: 0 auto; }
 .section.visible, .hero.visible { opacity: 1; transform: none; }
 
 /* ===== Images ===== */
-/* Photo de profil : petit portrait arrondi, bordure verre,
-   centré au-dessus du titre de présentation. */
+/* Photo de profil : rond parfait, centré au-dessus du titre,
+   même rendu sur ordinateur et mobile, comme les profils Apple.
+   Le conteneur fait le cercle et découpe tout ce qui dépasse ;
+   la photo est zoomée dedans pour ne montrer que la tête. */
 .hero-photo {
+  width: 148px;
+  height: 148px;
+  aspect-ratio: 1;            /* largeur = hauteur : cercle parfait */
+  margin: 0 auto 28px;        /* centré horizontalement */
+  border-radius: 50%;
+  overflow: hidden;           /* coupe les coins de la photo */
+  border: 1px solid rgba(255, 255, 255, 0.7);
+  /* Anneau verre discret + ombre douce, esprit Liquid Glass */
+  box-shadow:
+    0 0 0 6px rgba(255, 255, 255, 0.45),
+    0 16px 40px rgba(0, 0, 0, 0.16);
+  background: #e8e8ed;        /* fond neutre pendant le chargement */
+}
+.hero-photo img {
   display: block;
-  width: 132px;
-  height: 132px;
-  object-fit: cover;          /* recadre sans déformer */
-  object-position: center 20%; /* garde le visage dans le cadre */
-  margin: 0 auto 28px;
-  border-radius: 50%;         /* cercle, comme les profils Apple */
-  border: 1px solid var(--border);
-  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.12);
+  width: 100%;
+  height: 100%;
+  object-fit: cover;            /* remplit le rond sans déformer */
+  object-position: center 8%;   /* vise le haut de la photo : la tête */
+  transform: scale(1.25);       /* zoom pour ne garder que la tête */
+  transform-origin: center 32%; /* centre du zoom sur le visage */
+}
+/* Sur mobile, photo un peu plus petite mais toujours ronde et centrée */
+@media (max-width: 640px) {
+  .hero-photo { width: 124px; height: 124px; margin-bottom: 24px; }
 }
 
 /* Cartes projets avec image : l'image touche les bords de la carte,
