@@ -201,16 +201,37 @@ main { width: min(960px, calc(100% - 40px)); margin: 0 auto; }
 }
 
 /* Cartes projets avec image : l'image touche les bords de la carte,
-   le texte garde ses marges grâce au padding ci-dessous. */
-.project-card { padding: 0 0 28px; overflow: hidden; }
+   le texte garde ses marges grâce au padding ci-dessous.
+   Grille fixe : 3 colonnes alignées sur ordinateur, 1 sur mobile,
+   pour que les cartes aient toutes la même largeur et la même hauteur. */
+.grid-projects {
+  grid-template-columns: repeat(3, 1fr);
+  align-items: stretch; /* toutes les cartes à la même hauteur */
+}
+.project-card {
+  padding: 0 0 28px;
+  overflow: hidden;     /* l'image ne dépasse jamais de la carte */
+  display: flex;
+  flex-direction: column; /* image en haut, texte en dessous, bien alignés */
+  height: 100%;
+}
 .project-card > *:not(.project-img) { margin-left: 28px; margin-right: 28px; }
 .project-img {
   display: block;
   width: 100%;
-  height: 200px;
-  object-fit: cover; /* même hauteur pour les 3 projets, sans déformation */
-  background: #fff;  /* fond blanc pour la modélisation 3D du chariot */
+  aspect-ratio: 4 / 3;  /* même ratio pour les 3 images, partout */
+  height: auto;
+  object-fit: cover;    /* remplit le cadre sans déformer ni déborder */
+  object-position: center;
+  background: #fff;     /* fond blanc pour la modélisation 3D du chariot */
   margin-bottom: 24px;
+  flex-shrink: 0;       /* l'image garde sa taille, le texte s'adapte */
 }
-/* Sur mobile, image un peu moins haute pour garder la page légère */
-@media (max-width: 640px) { .project-img { height: 170px; } }
+/* Tablette : 2 colonnes, la 3e carte passe en dessous */
+@media (max-width: 860px) {
+  .grid-projects { grid-template-columns: repeat(2, 1fr); }
+}
+/* Mobile : 1 colonne, image pleine largeur au même ratio 4/3 */
+@media (max-width: 640px) {
+  .grid-projects { grid-template-columns: 1fr; }
+}
