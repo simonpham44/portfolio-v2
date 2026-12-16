@@ -15,3 +15,9 @@ Le code est commenté en français pour expliquer chaque partie.
 
 Ouvrir `index.html` dans un navigateur, ou activer GitHub Pages
 (Settings → Pages → branche `main`).
+- `images/` — copies locales des images reprises de l'ancien portfolio
+  (`sim.png` photo de profil, `chariot.png` modélisation 3D,
+  `robotsumo.JPG` robot sumo). Le site les charge depuis l'ancien dépôt
+  GitHub (`raw.githubusercontent.com/simonpham44/PORTFOLIO/main/...`)
+  car l'outil de publication ne pousse que des fichiers texte ;
+  pour les héberger ici, remplacer les adresses par `images/...`.
