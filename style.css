@@ -148,9 +148,6 @@ main { width: min(960px, calc(100% - 40px)); margin: 0 auto; }
 .project-date { color: var(--text-soft); font-size: 13px; margin-bottom: 8px; }
 .project-role { color: var(--text-soft); font-size: 15px; }
 
-/* ===== Recommandations ===== */
-.quote p { font-size: 16px; }
-.quote footer { margin-top: 16px; color: var(--text-soft); font-size: 14px; }
 
 /* ===== Contact ===== */
 .contact p { display: flex; gap: 16px; padding: 10px 0; flex-wrap: wrap; }
