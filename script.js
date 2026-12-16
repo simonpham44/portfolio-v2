@@ -72,3 +72,17 @@ document.querySelectorAll(".project-dialog").forEach((dialog) => {
     if (lastCard) lastCard.focus();
   });
 });
+
+// 5) Parcours : chaque étape apparaît petit à petit au défilement,
+//    l'une après l'autre (léger délai entre chaque étape visible).
+const stepObserver = new IntersectionObserver((entries) => {
+  entries.forEach((entry, index) => {
+    if (entry.isIntersecting) {
+      // Petit délai en cascade si plusieurs étapes arrivent ensemble
+      entry.target.style.transitionDelay = `${index * 0.12}s`;
+      entry.target.classList.add("visible");
+      stepObserver.unobserve(entry.target);
+    }
+  });
+}, { threshold: 0.25 });
+document.querySelectorAll(".timeline .step").forEach((el) => stepObserver.observe(el));

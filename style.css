@@ -382,3 +382,51 @@ main { width: min(1120px, calc(100% - 40px)); }
 }
 /* Page figée derrière la fenêtre ouverte */
 body.dialog-open { overflow: hidden; }
+
+/* ===== Parcours en ligne du temps (sans carte en fond) =====
+   Une fine ligne verticale relie les dates ; un petit point marque
+   chaque étape. Les étapes apparaissent une à une au défilement :
+   script.js ajoute .visible quand elles entrent à l'écran. */
+.timeline { position: relative; max-width: 820px; padding: 8px 0 4px; }
+/* La ligne verticale, très discrète */
+.timeline::before {
+  content: "";
+  position: absolute;
+  left: 7px; top: 28px; bottom: 28px;
+  width: 1px;
+  background: linear-gradient(to bottom, transparent, rgba(0,0,0,0.18) 12%, rgba(0,0,0,0.18) 88%, transparent);
+}
+.timeline .step {
+  position: relative;
+  grid-template-columns: 150px 1fr;
+  padding: 22px 0 22px 40px;
+  border-top: none;
+  /* État de départ : invisible, légèrement décalée vers le bas */
+  opacity: 0;
+  transform: translateY(22px);
+  transition: opacity 0.7s ease, transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.timeline .step + .step { border-top: none; }
+/* Petit point sur la ligne, aligné avec la date */
+.timeline .step::before {
+  content: "";
+  position: absolute;
+  left: 2px; top: 30px;
+  width: 11px; height: 11px;
+  border-radius: 50%;
+  background: var(--bg);
+  border: 2px solid rgba(0,0,0,0.28);
+  box-sizing: border-box;
+}
+/* Première étape (en cours) : point plein, couleur d'accent */
+.timeline .step:first-child::before { background: var(--accent); border-color: var(--accent); }
+/* Apparition douce, déclenchée par script.js */
+.timeline .step.visible { opacity: 1; transform: none; }
+.timeline .step-date { font-weight: 600; color: var(--text); }
+@media (max-width: 640px) {
+  .timeline .step { grid-template-columns: 1fr; gap: 4px; padding-left: 36px; }
+}
+/* Respecte « réduire les animations » : tout visible d'emblée */
+@media (prefers-reduced-motion: reduce) {
+  .timeline .step { opacity: 1; transform: none; transition: none; }
+}
