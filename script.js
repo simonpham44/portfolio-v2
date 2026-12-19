@@ -334,42 +334,31 @@ searchInput.addEventListener("keydown", (event) => {
   }
 });
 
-// ----- Maintenir pour copier l'e-mail -----
-// Bouton goutte d'eau : maintien ~650 ms, le liquide remplit
-// la pilule en entier bord à bord, puis seulement la copie
-// part et le libellé devient « E-mail copié ✓ ».
+// ----- Copier l'e-mail en un clic -----
+// Un simple clic copie l'e-mail. Le bouton goutte d'eau se
+// colore : un dégradé bleu-violet façon Apple Intelligence
+// éclot depuis le point cliqué, et de petites formes en verre
+// (cercles, anneaux, étincelles, triangles, gouttelettes)
+// jaillissent autour, flottent puis s'estompent — esprit des
+// micro-animations Google, mais en DA Apple : translucide,
+// doux, rien de criard. Après ~2 s, retour à l'état de repos.
 // Un seul libellé existe dans le HTML : pour changer de texte,
 // on l'efface d'abord, on change le texte pendant qu'il est
 // invisible, puis on le réaffiche. Les deux textes ne peuvent
-// donc jamais se superposer, même si la souris quitte le
-// bouton pendant ou après la copie.
-// Lâcher trop tôt = le liquide se vide, rien n'est copié.
-// Au clavier (Entrée/Espace), la copie est directe.
+// donc jamais se superposer.
+// Animations réduites ou interrupteur éteint : copie et
+// changement de couleur/libellé, sans éclat de formes.
 const copyButton = document.getElementById("copy-email");
-const copyFill = copyButton.querySelector(".copy-hold-fill");
 const copyLabel = copyButton.querySelector(".copy-label");
+const copyBurst = document.querySelector(".copy-burst");
 const copyStatus = document.querySelector(".copy-status");
-const HOLD_MS = 650;       // durée du maintien pour confirmer
-const FULL_HOLD_MS = 260;  // tenue visible, bulle pleine, avant la copie
 const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
-// Une seule horloge pour le minuteur ET le liquide : la
-// progression affichée est calculée ici, image par image, et
-// la copie ne part que lorsque cette même progression vaut 1.
-// Aucune transition CSS ne pilote le remplissage, donc ce qu'on
-// voit ne peut pas être en retard sur le minuteur.
-let holdStart = null, holdRaf = null, copyBusy = false;
-let fillProgress = 0; // 0 = vide, 1 = bulle pleine bord à bord
-
 const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 const motionOff = () => reducedMotion.matches || !animationsOn;
-
-// Affiche la progression : clip-path découpe le liquide depuis
-// la droite. À 1, inset(0 0% 0 0) = toute la pilule pleine,
-// extrémités arrondies comprises.
-function renderFill(progress) {
-  fillProgress = Math.max(0, Math.min(1, progress));
-  copyFill.style.clipPath = `inset(0 ${(1 - fillProgress) * 100}% 0 0)`;
-}
+// Numéro de séquence : si on re-clique pendant l'animation,
+// l'ancienne séquence s'arrête au lieu de revenir en arrière
+// par-dessus la nouvelle.
+let copyRun = 0;
 
 // Change le libellé sans fantôme : fondu sortant, échange du
 // texte à opacité 0, fondu entrant. Un seul texte à la fois.
@@ -400,93 +389,94 @@ async function copyEmail() {
   }
 }
 
-// Le liquide se vide en douceur depuis sa progression réelle,
-// piloté par la même horloge JS (pas de transition CSS).
-function drainFill() {
-  cancelAnimationFrame(holdRaf);
-  if (motionOff() || fillProgress <= 0) { renderFill(0); return; }
-  const from = fillProgress;
-  const start = performance.now();
-  const duration = Math.max(160, 380 * from);
-  const step = (now) => {
-    const t = Math.min(1, (now - start) / duration);
-    renderFill(from * (1 - t * (2 - t))); // ralentit en arrivant à vide
-    if (t < 1) holdRaf = requestAnimationFrame(step);
-  };
-  holdRaf = requestAnimationFrame(step);
+// Les petites formes de l'éclat, dessinées en SVG : cercle,
+// anneau, étincelle à 4 branches, triangle arrondi, goutte.
+// Remplissage translucide + fin contour blanc = verre liquide.
+const SHAPES = [
+  (c) => `<circle cx="10" cy="10" r="7" fill="${c}" fill-opacity="0.75" stroke="#fff" stroke-opacity="0.8"/>`,
+  (c) => `<circle cx="10" cy="10" r="7" fill="none" stroke="${c}" stroke-width="3" stroke-opacity="0.8"/>`,
+  (c) => `<path d="M10 1 Q11.5 8.5 19 10 Q11.5 11.5 10 19 Q8.5 11.5 1 10 Q8.5 8.5 10 1Z" fill="${c}" fill-opacity="0.85" stroke="#fff" stroke-opacity="0.7"/>`,
+  (c) => `<path d="M10 3 Q10.8 2 11.8 3.4 L17.5 14 Q18.4 16 16 16 L4 16 Q1.6 16 2.5 14 L8.2 3.4 Q9.2 2 10 3Z" fill="${c}" fill-opacity="0.7" stroke="#fff" stroke-opacity="0.8"/>`,
+  (c) => `<path d="M10 2 Q16 9.5 16 13 A6 6 0 1 1 4 13 Q4 9.5 10 2Z" fill="${c}" fill-opacity="0.75" stroke="#fff" stroke-opacity="0.8"/>`,
+];
+// Couleurs douces façon Apple : bleu, violet, rose, orange, menthe.
+const SHAPE_COLORS = ["#0a84ff", "#5e5ce6", "#bf5af2", "#ff6482", "#ff9f0a", "#64d2ff", "#30d158"];
+
+// L'éclat : ~18 formes jaillissent depuis le bouton, chacune
+// avec sa direction, sa distance, sa rotation et sa durée.
+// Trajectoire en arc (point haut au milieu), léger rebond
+// élastique à l'apparition, puis fondu. Tout est nettoyé à
+// la fin : aucun élément ne reste dans la page.
+function burstShapes() {
+  copyBurst.replaceChildren(); // repart propre si on re-clique
+  // Anneau de verre qui s'étend autour de la goutte
+  const ring = document.createElement("span");
+  ring.className = "copy-ring";
+  copyBurst.appendChild(ring);
+  ring.animate([
+    { transform: "scale(1)", opacity: 0.9 },
+    { transform: "scale(1.22, 1.55)", opacity: 0 },
+  ], { duration: 650, easing: "cubic-bezier(0.22, 1, 0.36, 1)" })
+    .finished.then(() => ring.remove()).catch(() => ring.remove());
+
+  const count = 18;
+  for (let i = 0; i < count; i++) {
+    const size = 9 + Math.random() * 11; // petites : 9 à 20 px
+    const el = document.createElement("span");
+    el.className = "copy-shape";
+    el.style.width = el.style.height = `${size}px`;
+    el.style.margin = `${-size / 2}px 0 0 ${-size / 2}px`;
+    const shape = SHAPES[i % SHAPES.length];
+    const color = SHAPE_COLORS[Math.floor(Math.random() * SHAPE_COLORS.length)];
+    el.innerHTML = `<svg viewBox="0 0 20 20" width="${size}" height="${size}">${shape(color)}</svg>`;
+    copyBurst.appendChild(el);
+
+    // Direction répartie tout autour, un peu plus vers le haut
+    const angle = (i / count) * Math.PI * 2 + (Math.random() - 0.5) * 0.7;
+    const distX = Math.cos(angle) * (55 + Math.random() * 75);
+    const distY = Math.sin(angle) * (38 + Math.random() * 45) - 26;
+    const spin = (Math.random() - 0.5) * 260;
+    const duration = 820 + Math.random() * 380; // 0,8 à 1,2 s
+    el.animate([
+      { transform: "translate(0, 0) rotate(0deg) scale(0)", opacity: 0 },
+      { transform: `translate(${distX * 0.55}px, ${distY * 0.75 - 14}px) rotate(${spin * 0.5}deg) scale(1.15)`,
+        opacity: 1, offset: 0.38 },
+      { transform: `translate(${distX}px, ${distY + 16}px) rotate(${spin}deg) scale(0.55)`,
+        opacity: 0 },
+    ], {
+      duration,
+      delay: Math.random() * 70,
+      easing: "cubic-bezier(0.22, 1, 0.36, 1)",
+      fill: "backwards",
+    }).finished.then(() => el.remove()).catch(() => el.remove());
+  }
 }
 
-async function runCopySequence() {
-  if (copyBusy) return;
-  copyBusy = true;
-  copyButton.classList.remove("is-holding");
-  // Bulle pleine affichée AVANT la copie : progression forcée à
-  // 1, deux images pour être sûr qu'elle est peinte, puis une
-  // courte tenue visible. Seulement ensuite la copie part.
-  renderFill(1);
-  if (!motionOff()) {
-    await new Promise((resolve) =>
-      requestAnimationFrame(() => requestAnimationFrame(resolve)));
-    await wait(FULL_HOLD_MS);
-  }
+// Le clic : copie immédiate, couleur qui éclot depuis le point
+// cliqué, éclat de formes, libellé « E-mail copié ✓ », puis
+// retour fluide après ~2 s. Re-cliquer relance tout proprement.
+copyButton.addEventListener("click", async (event) => {
+  const run = ++copyRun;
+  // Point de départ de la couleur : là où on a cliqué
+  // (au clavier, le centre du bouton).
+  const rect = copyButton.getBoundingClientRect();
+  const x = event.detail === 0 ? 50 : ((event.clientX - rect.left) / rect.width) * 100;
+  const y = event.detail === 0 ? 50 : ((event.clientY - rect.top) / rect.height) * 100;
+  copyButton.style.setProperty("--bloom-x", `${x}%`);
+  copyButton.style.setProperty("--bloom-y", `${y}%`);
+
   const ok = await copyEmail();
-  copyButton.classList.toggle("is-done", ok);
+  if (run !== copyRun) return; // un clic plus récent a pris le relais
   copyStatus.textContent = ok ? "Adresse e-mail copiée dans le presse-papiers." : "";
-  await swapLabel(ok ? "E-mail copié ✓" : "Copie impossible");
-  await wait(1600);
-  // Retour fluide : libellé d'origine, liquide bleu qui se vide.
-  copyButton.classList.remove("is-done");
-  await swapLabel("Copier mon e-mail");
-  drainFill();
-  copyBusy = false;
-}
-
-function holdStep(now) {
-  // Même horloge : le temps écoulé donne directement la
-  // progression affichée, linéaire jusqu'à 100 %.
-  const progress = Math.min(1, (now - holdStart) / HOLD_MS);
-  renderFill(progress);
-  if (progress >= 1) {
-    holdStart = null;
-    runCopySequence(); // elle réaffiche 100 % et tient avant de copier
-    return;
+  if (ok) {
+    copyButton.classList.add("is-done"); // la couleur éclot (CSS)
+    if (!motionOff()) burstShapes();
   }
-  holdRaf = requestAnimationFrame(holdStep);
-}
-copyButton.addEventListener("pointerdown", (event) => {
-  if (copyBusy || event.button > 0) return;
-  copyButton.setPointerCapture(event.pointerId);
-  copyStatus.textContent = "";
-  // Animations réduites : pas de faux remplissage, copie directe
-  // avec la bulle pleine posée d'un coup.
-  if (motionOff()) { runCopySequence(); return; }
-  copyButton.classList.add("is-holding");
-  cancelAnimationFrame(holdRaf); // stoppe un éventuel vidage en cours
-  renderFill(0);
-  // L'horloge démarre à la première image affichée, pour que
-  // le temps mesuré et le liquide avancent exactement ensemble.
-  holdStart = -1; // maintien armé, en attente de la 1re image
-  holdRaf = requestAnimationFrame((now) => {
-    if (holdStart !== -1) return; // relâché avant la 1re image
-    holdStart = now;
-    holdStep(now);
-  });
-});
-function cancelHold() {
-  copyButton.classList.remove("is-holding");
-  if (holdStart === null && fillProgress === 0) return;
-  if (copyBusy) return; // copie déjà confirmée : on laisse finir
-  holdStart = null;
-  // Lâché trop tôt (ou souris partie) : le liquide se vide en
-  // douceur depuis là où il était, rien n'est copié.
-  drainFill();
-  copyStatus.textContent = "Maintiens le bouton jusqu'au bout pour copier.";
-}
-copyButton.addEventListener("pointerup", cancelHold);
-copyButton.addEventListener("pointercancel", cancelHold);
-// Clavier : un vrai clic (Entrée/Espace) copie directement
-copyButton.addEventListener("click", (event) => {
-  if (event.detail === 0) runCopySequence();
+  await swapLabel(ok ? "E-mail copié ✓" : "Copie impossible");
+  await wait(1750);
+  if (run !== copyRun) return;
+  copyButton.classList.remove("is-done"); // la couleur se retire
+  await swapLabel("Copier mon e-mail");
 });
 
 // ----- Transition 10 : cœur liquide -----

@@ -756,13 +756,34 @@ body.no-animations .timeline .step { opacity: 1; transform: none; }
 .project-empty { color: var(--text-soft); padding: 8px 0 24px; }
 .project-card.is-filtered-out { display: none; }
 
-/* ----- Maintenir pour copier l'e-mail -----
-   Pendant l'appui maintenu, un voile remplit toute la pilule,
-   bord à bord ; si on lâche trop tôt, il se vide. Une fois le
-   bouton rempli en entier, il affiche directement
-   « E-mail copié ✓ » dans la même forme, puis revient
-   à « Copier mon e-mail ». Aucune barre séparée. */
+/* ----- Copier l'e-mail en un clic -----
+   Un clic copie l'e-mail : la goutte s'écrase un instant, une
+   couleur bleu-violet façon Apple Intelligence éclot depuis le
+   point cliqué jusqu'à couvrir toute la pilule, de petites
+   formes en verre jaillissent autour (script.js), le libellé
+   devient « E-mail copié ✓ », puis tout revient en douceur. */
 .contact-actions { margin-top: 20px; display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+/* Le conteneur laisse les formes déborder ; le bouton, lui,
+   découpe sa couleur avec overflow: hidden. */
+.copy-wrap { position: relative; display: inline-block; }
+.copy-burst {
+  position: absolute; inset: 0; z-index: 5;
+  pointer-events: none; overflow: visible;
+}
+/* Petites formes de l'éclat, créées par script.js : elles
+   partent du centre du bouton et sont animées en JS. */
+.copy-shape {
+  position: absolute; left: 50%; top: 50%;
+  pointer-events: none; will-change: transform, opacity;
+  filter: drop-shadow(0 2px 5px rgba(80, 70, 200, 0.25));
+}
+.copy-shape svg { display: block; overflow: visible; }
+/* Anneau de verre qui s'étend autour de la goutte au clic */
+.copy-ring {
+  position: absolute; inset: -2px; border-radius: 999px;
+  border: 1.5px solid rgba(120, 130, 255, 0.75);
+  pointer-events: none;
+}
 /* Bouton goutte d'eau, même recette que la pastille du menu :
    fond translucide flouté, reflet spéculaire en haut (::before),
    liseré lumineux en bas (::after), bord blanc brillant et
@@ -797,17 +818,16 @@ body.no-animations .timeline .step { opacity: 1; transform: none; }
   cursor: pointer; user-select: none; -webkit-user-select: none;
   -webkit-tap-highlight-color: transparent;
   touch-action: manipulation;
-  /* Retour élastique façon goutte, dans tous les cas :
-     survol, appui, relâchement, sortie de la souris. */
+  /* Retour élastique façon goutte : survol, appui, relâchement. */
   transition: transform 0.45s cubic-bezier(0.22, 1.4, 0.36, 1),
-              color 0.3s ease, box-shadow 0.3s ease;
+              color 0.35s ease, box-shadow 0.35s ease;
 }
 /* Survol : la goutte gonfle très légèrement */
 @media (hover: hover) {
   .copy-button:hover { transform: scale(1.035); }
 }
-/* Appui / maintien : écrasement élastique doux */
-.copy-button:active, .copy-button.is-holding {
+/* Appui : écrasement élastique doux, comme une goutte pressée */
+.copy-button:active {
   transform: scale(1.02, 0.94);
   transition-duration: 0.18s;
 }
@@ -833,25 +853,38 @@ body.no-animations .timeline .step { opacity: 1; transform: none; }
     rgba(255, 255, 255, 0));
   filter: blur(1px);
 }
-/* Liquide bleu de remplissage pendant le maintien : il couvre
-   toute la pilule bord à bord (inset -1px, rayon hérité, découpé
-   par overflow hidden). Il passe AU-DESSUS du reflet blanc de la
-   goutte (z-index 2, sous le libellé) : sinon le reflet masque
-   le haut du liquide et on a l'impression qu'il ne remplit que
-   la moitié du bouton. Son propre dégradé garde un reflet en
-   haut, comme un liquide. La progression est pilotée en JS par
-   clip-path, image par image, sur la même horloge que le
-   minuteur de maintien : aucune transition CSS sur clip-path,
-   donc aucun écart possible entre ce qu'on voit et la copie. */
-.copy-hold-fill {
+/* La couleur qui éclot au clic : un cercle de dégradé
+   bleu → violet → rose doux (esprit Apple Intelligence) qui
+   grandit depuis le point cliqué (--bloom-x / --bloom-y posés
+   par script.js) jusqu'à couvrir toute la pilule. Il passe
+   au-dessus du reflet blanc (z-index 2, sous le libellé) pour
+   que la couleur soit franche, avec son propre reflet en haut
+   pour garder l'effet liquide. */
+.copy-fill {
   position: absolute; inset: -1px; z-index: 2;
   border-radius: inherit; pointer-events: none;
-  background: linear-gradient(180deg,
-    rgba(64, 169, 255, 0.52),
-    rgba(0, 113, 227, 0.42) 55%,
-    rgba(0, 102, 204, 0.48));
-  clip-path: inset(0 100% 0 0); /* vide au repos, rempli par script.js */
-  transition: background 0.3s ease;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.35), rgba(255, 255, 255, 0) 45%),
+    linear-gradient(115deg,
+      rgba(0, 122, 255, 0.92),
+      rgba(94, 92, 230, 0.90) 52%,
+      rgba(191, 90, 242, 0.88) 82%,
+      rgba(255, 100, 160, 0.85));
+  clip-path: circle(0% at var(--bloom-x, 50%) var(--bloom-y, 50%));
+  transition: clip-path 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.copy-button.is-done .copy-fill {
+  clip-path: circle(150% at var(--bloom-x, 50%) var(--bloom-y, 50%));
+}
+/* Une fois coloré : texte blanc net sur le dégradé, et une
+   ombre bleutée douce sous la goutte. */
+.copy-button.is-done {
+  color: #fff;
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, 0.85),
+    inset 0 -7px 13px rgba(255, 255, 255, 0.25),
+    0 10px 26px rgba(94, 92, 230, 0.35),
+    0 2px 6px rgba(0, 122, 255, 0.25);
 }
 /* Un seul libellé à la fois : il s'efface, le texte change
    pendant qu'il est invisible, puis il réapparaît. Aucun
@@ -862,25 +895,14 @@ body.no-animations .timeline .step { opacity: 1; transform: none; }
   transition: opacity 0.16s ease, transform 0.16s ease;
 }
 .copy-label.is-swapping { opacity: 0; transform: translateY(4px); }
-/* Pendant le maintien et une fois copié : tout reste bleu
-   (aucun vert), texte bleu foncé bien lisible sur le liquide. */
-.copy-button.is-holding, .copy-button.is-done { color: #003a75; }
-.copy-button.is-done .copy-hold-fill {
-  background: linear-gradient(180deg,
-    rgba(64, 169, 255, 0.62),
-    rgba(0, 113, 227, 0.52) 55%,
-    rgba(0, 102, 204, 0.58));
-}
-/* Statut lu par les lecteurs d'écran, invisible à l'œil :
-   plus de texte d'aide qui encombre à côté du bouton. */
+/* Statut lu par les lecteurs d'écran, invisible à l'œil. */
 .copy-status {
   position: absolute; width: 1px; height: 1px;
   overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap;
 }
 @media (prefers-reduced-motion: reduce) {
-  .copy-button, .copy-label { transition: none; }
-  .copy-button:hover, .copy-button:active,
-  .copy-button.is-holding { transform: none; }
+  .copy-button, .copy-label, .copy-fill { transition: none; }
+  .copy-button:hover, .copy-button:active { transform: none; }
 }
 
 /* ----- Pied de page : interrupteur + cœur ----- */
