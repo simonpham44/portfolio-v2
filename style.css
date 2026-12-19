@@ -756,11 +756,12 @@ body.no-animations .timeline .step { opacity: 1; transform: none; }
 .project-empty { color: var(--text-soft); padding: 8px 0 24px; }
 .project-card.is-filtered-out { display: none; }
 
-/* ----- Transitions 2 + 6 : maintenir, puis bouton-barre -----
-   2) Pendant l'appui maintenu, un voile clair remplit le bouton ;
-      si on lâche trop tôt, il se vide.
-   6) Une fois confirmé, le bouton s'aplatit en barre de progression,
-      affiche « E-mail copié », puis reprend sa forme initiale. */
+/* ----- Maintenir pour copier l'e-mail -----
+   Pendant l'appui maintenu, un voile remplit toute la pilule,
+   bord à bord ; si on lâche trop tôt, il se vide. Une fois le
+   bouton rempli en entier, il affiche directement
+   « E-mail copié ✓ » dans la même forme, puis revient
+   à « Copier mon e-mail ». Aucune barre séparée. */
 .contact-actions { margin-top: 20px; display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
 /* Bouton en vrai verre Liquid Glass façon Apple, en format
    discret : mêmes proportions et même police que le bouton
@@ -792,10 +793,7 @@ body.no-animations .timeline .step { opacity: 1; transform: none; }
   cursor: pointer; user-select: none; -webkit-user-select: none;
   -webkit-tap-highlight-color: transparent;
   touch-action: manipulation;
-  transition: width 0.4s cubic-bezier(0.22, 1, 0.36, 1),
-              height 0.4s cubic-bezier(0.22, 1, 0.36, 1),
-              min-width 0.4s cubic-bezier(0.22, 1, 0.36, 1),
-              background 0.35s ease, color 0.35s ease,
+  transition: background 0.35s ease, color 0.35s ease,
               box-shadow 0.3s ease, transform 0.2s ease;
 }
 /* Reflet de verre sur la moitié haute, sous le texte (z-index) */
@@ -819,23 +817,21 @@ body.no-animations .timeline .step { opacity: 1; transform: none; }
 }
 .copy-button:active { transform: scale(0.98); }
 .copy-button:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
-/* Voile de remplissage pendant le maintien (transition 2) :
-   bleu clair translucide, assez léger pour que le texte bleu
-   foncé reste parfaitement lisible pendant tout le maintien. */
+/* Voile de remplissage pendant le maintien : bleu clair
+   translucide, assez léger pour que le texte reste lisible.
+   inset: -1px : le voile couvre toute la pilule, y compris
+   sous la bordure de 1px, donc à 100 % il touche visiblement
+   les deux extrémités arrondies, sans zone vide à droite.
+   border-radius: inherit : il épouse la forme de la bulle,
+   et overflow: hidden du bouton le découpe proprement. */
 .copy-hold-fill {
-  position: absolute; inset: 0; z-index: 0;
+  position: absolute; inset: -1px; z-index: 0;
+  border-radius: inherit; pointer-events: none;
   background: linear-gradient(180deg,
     rgba(0, 122, 255, 0.34),
     rgba(0, 113, 227, 0.26));
   transform: scaleX(0); transform-origin: left center;
-}
-/* Barre de progression (transition 6), cachée hors de cet état :
-   bleu Apple avec un reflet clair sur le dessus, comme du verre. */
-.copy-bar-fill {
-  position: absolute; left: 0; top: 0; bottom: 0; width: 0;
-  background: linear-gradient(180deg, #4da3ff, #0071e3 60%, #005fc4);
-  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.8);
-  opacity: 0;
+  transition: background 0.35s ease;
 }
 /* Le texte passe toujours au-dessus du verre et du remplissage,
    net, avec un léger halo clair qui le détache du fond. */
@@ -844,17 +840,8 @@ body.no-animations .timeline .step { opacity: 1; transform: none; }
   text-shadow: 0 1px 0 rgba(255, 255, 255, 0.65);
   transition: opacity 0.2s ease;
 }
-/* État barre : le bouton devient une fine barre de verre qui se remplit */
-.copy-button.is-bar {
-  min-width: 0; width: 200px; max-width: 100%; height: 10px; padding: 0;
-  background: linear-gradient(180deg,
-    rgba(255, 255, 255, 0.55),
-    rgba(0, 0, 0, 0.07));
-}
-.copy-button.is-bar::before { display: none; }
-.copy-button.is-bar .copy-label { opacity: 0; }
-.copy-button.is-bar .copy-bar-fill { opacity: 1; transition: width 0.65s cubic-bezier(0.22, 1, 0.36, 1); }
-/* État terminé : verre teinté vert, texte vert très foncé lisible */
+/* État terminé : même pilule, même taille, verre teinté vert
+   et remplissage vert jusqu'au bout, texte vert foncé lisible. */
 .copy-button.is-done {
   background: linear-gradient(180deg,
     rgba(255, 255, 255, 0.62),
@@ -862,11 +849,15 @@ body.no-animations .timeline .step { opacity: 1; transform: none; }
     rgba(255, 255, 255, 0.44));
   color: #0c5a28;
 }
+.copy-button.is-done .copy-hold-fill {
+  background: linear-gradient(180deg,
+    rgba(52, 199, 89, 0.30),
+    rgba(36, 160, 72, 0.24));
+}
 .copy-status { color: var(--text-soft); font-size: 14px; margin: 0; }
 @media (max-width: 640px) {
   /* Même petit format sur mobile : jamais pleine largeur. */
   .copy-button { min-width: 0; width: auto; max-width: 100%; }
-  .copy-button.is-bar { width: min(200px, 100%); }
 }
 
 /* ----- Pied de page : interrupteur + cœur ----- */

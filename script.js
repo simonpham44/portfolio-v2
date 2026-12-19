@@ -334,17 +334,17 @@ searchInput.addEventListener("keydown", (event) => {
   }
 });
 
-// ----- Transitions 2 + 6 : maintenir pour copier, bouton-barre -----
-// 2) Appui maintenu : le voile remplit le bouton EN ENTIER en ~650 ms,
-//    et la copie ne part qu'une fois le remplissage à 100 % affiché.
-//    Lâcher trop tôt = le remplissage se vide, rien n'est copié.
-// 6) Confirmé : le bouton devient une barre de progression,
-//    puis « E-mail copié », puis il reprend sa forme initiale.
+// ----- Maintenir pour copier l'e-mail -----
+// Appui maintenu : le voile remplit la pilule EN ENTIER,
+// bord à bord, en ~650 ms. La copie ne part qu'une fois le
+// remplissage à 100 % affiché, puis le bouton affiche
+// directement « E-mail copié ✓ » dans la même forme avant
+// de revenir à « Copier mon e-mail ». Aucune barre séparée.
+// Lâcher trop tôt = le remplissage se vide, rien n'est copié.
 // Au clavier (Entrée/Espace), la copie est directe : pas besoin
 // de maintenir une touche, c'est le repli accessible.
 const copyButton = document.getElementById("copy-email");
 const copyFill = copyButton.querySelector(".copy-hold-fill");
-const copyBar = copyButton.querySelector(".copy-bar-fill");
 const copyLabel = copyButton.querySelector(".copy-label");
 const copyStatus = document.querySelector(".copy-status");
 const HOLD_MS = 650;
@@ -371,21 +371,23 @@ async function copyEmail() {
 async function runCopySequence() {
   if (copyBusy) return;
   copyBusy = true;
+  // Remplissage complet affiché (au clavier, il se pose d'un coup),
+  // puis seulement la copie part.
+  copyFill.style.transition = "";
+  copyFill.style.transform = "scaleX(1)";
   const ok = await copyEmail();
-  // Le bouton s'aplatit en barre de progression
-  copyButton.classList.add("is-bar");
-  requestAnimationFrame(() => { copyBar.style.width = "100%"; });
-  await new Promise((resolve) => setTimeout(resolve, animationsOn ? 760 : 60));
-  // Puis il reprend sa forme avec le résultat
-  copyButton.classList.remove("is-bar");
-  copyBar.style.width = "0";
-  copyFill.style.transform = "scaleX(0)";
+  // Résultat affiché directement dans la pilule remplie,
+  // même forme et même taille, sans barre intermédiaire.
   copyButton.classList.toggle("is-done", ok);
   copyLabel.textContent = ok ? "E-mail copié ✓" : "Copie impossible";
   copyStatus.textContent = ok ? "Adresse e-mail copiée dans le presse-papiers." : "";
   await new Promise((resolve) => setTimeout(resolve, 1800));
+  // Retour à l'état initial : libellé d'origine, jauge qui se vide.
   copyButton.classList.remove("is-done");
   copyLabel.textContent = "Copier mon e-mail";
+  copyFill.style.transition = "transform 0.35s ease";
+  copyFill.style.transform = "scaleX(0)";
+  setTimeout(() => { copyFill.style.transition = ""; }, 360);
   copyBusy = false;
 }
 

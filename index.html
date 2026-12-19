@@ -345,16 +345,16 @@
           <a href="https://github.com/simonpham44">GitHub</a> ·
           <a href="https://www.linkedin.com/in/simon-pham-francheteau-12689a349">LinkedIn</a>
         </p>
-        <!-- Transitions 2 + 6 : maintenir pour confirmer (le bouton se remplit),
-             puis il devient une barre de progression, affiche « E-mail copié »
-             et revient à sa forme initiale. Au clavier, Entrée copie directement. -->
+        <!-- Maintenir pour confirmer : le bouton se remplit en entier,
+             puis affiche directement « E-mail copié » dans la même pilule
+             avant de revenir à « Copier mon e-mail ».
+             Au clavier, Entrée copie directement. -->
         <div class="contact-actions">
           <button id="copy-email" class="copy-button" type="button"
                   data-email="simon.phamfrancheteau@gmail.com"
                   title="Maintiens le bouton pour copier l'e-mail"
                   aria-label="Copier mon e-mail (maintenir le bouton pour confirmer)">
             <span class="copy-hold-fill" aria-hidden="true"></span>
-            <span class="copy-bar-fill" aria-hidden="true"></span>
             <span class="copy-label">Copier mon e-mail</span>
           </button>
           <p class="copy-status" role="status" aria-live="polite"></p>
