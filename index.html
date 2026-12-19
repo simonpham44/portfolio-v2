@@ -57,8 +57,33 @@
 
   <main id="top">
 
+    <!-- ===== Vidéo d'intro =====
+         Courte vidéo en grosses lettres qui présente le profil,
+         placée avant tout le reste : on la regarde, puis on défile
+         et le profil complet est juste en dessous.
+         Elle démarre seule, sans le son, et tourne en boucle.
+         Le fichier vidéo est rangé en texte (intro.mp4.b64) parce
+         que l'outil de publication ne pousse que des fichiers texte ;
+         script.js le retransforme en vraie vidéo dans le navigateur.
+         Sans JavaScript ou animations coupées, le texte de repli
+         « Simon. » reste affiché à la place. -->
+    <section class="intro" aria-label="Vidéo de présentation">
+      <div class="intro-frame">
+        <video id="intro-video" autoplay muted loop playsinline preload="metadata"
+               aria-label="Simon Pham Francheteau, BUT Informatique à l'IUT de Nantes, recherche une alternance pour sa deuxième année"></video>
+        <p class="intro-fallback" aria-hidden="true">Simon.</p>
+      </div>
+      <a class="intro-scroll" href="#profil">
+        <span>Découvrir mon profil</span>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+             stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="m6 9 6 6 6-6"/>
+        </svg>
+      </a>
+    </section>
+
     <!-- ===== Présentation ===== -->
-    <section class="hero">
+    <section class="hero" id="profil">
       <!-- Photo de profil reprise de l'ancien portfolio.
            Elle est hébergée dans l'ancien dépôt GitHub, d'où l'adresse
            raw.githubusercontent.com (copie locale dans images/sim.png). -->

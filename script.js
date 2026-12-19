@@ -107,6 +107,50 @@ document.querySelectorAll(".timeline .step").forEach((el) => stepObserver.observ
 // Micro-transitions 1 à 10
 // ============================================================
 
+// 6) Vidéo d'intro en haut de page.
+//    Le fichier vidéo est rangé en texte (intro.mp4.b64) parce que
+//    l'outil de publication ne pousse que des fichiers texte.
+//    Ici on le retélécharge, on le retransforme en vraie vidéo
+//    (un « blob » = un fichier fabriqué dans le navigateur),
+//    puis on la lance sans le son, en boucle.
+//    Si les animations sont coupées (interrupteur en bas de page
+//    ou réglage système « réduire les animations »), la vidéo
+//    reste en pause et le texte « Simon. » sert d'image fixe.
+const introSection = document.querySelector(".intro");
+const introVideo = document.getElementById("intro-video");
+let introLoaded = false;
+
+async function loadIntroVideo() {
+  if (introLoaded) return;
+  introLoaded = true; // une seule tentative, même si ça échoue
+  try {
+    const response = await fetch("intro.mp4.b64");
+    const base64 = (await response.text()).replace(/\s/g, "");
+    const binary = atob(base64); // texte -> octets de la vidéo
+    const bytes = new Uint8Array(binary.length);
+    for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+    introVideo.src = URL.createObjectURL(new Blob([bytes], { type: "video/mp4" }));
+    syncIntroVideo();
+  } catch (error) {
+    // Pas de vidéo : le texte de repli reste affiché, rien ne casse.
+  }
+}
+
+function syncIntroVideo() {
+  if (!introVideo) return;
+  if (animationsOn) {
+    loadIntroVideo();
+    if (introVideo.src) introVideo.play().catch(() => {});
+  } else {
+    introVideo.pause();
+    introSection.classList.remove("playing");
+  }
+}
+
+// Le texte de repli disparaît dès que la vidéo joue pour de vrai.
+introVideo.addEventListener("playing", () => introSection.classList.add("playing"));
+syncIntroVideo();
+
 // ----- Transition 1 : interrupteur écrasé (animations on/off) -----
 // L'écrasement est en CSS ; ici on bascule juste l'état, et
 // body.no-animations coupe réellement toutes les animations.
@@ -118,6 +162,7 @@ function syncAnimToggle() {
 animToggle.addEventListener("click", () => {
   animationsOn = !animationsOn;
   syncAnimToggle();
+  syncIntroVideo(); // pause ou relance la vidéo d'intro
   if (animationsOn) movePillTo(activeNavLink, false); // recale la pastille
 });
 syncAnimToggle();
