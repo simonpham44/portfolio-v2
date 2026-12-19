@@ -528,8 +528,8 @@ body.dialog-open { overflow: hidden; }
 }
 
 /* ===== En dehors du code : sports et loisirs =====
-   Petites cartes en verre, une icône SVG en trait fin dans un
-   rond discret, le nom en dessous et une précision si elle existe.
+   Petites cartes en verre, un emoji natif dans un rond discret,
+   le nom en dessous et une précision si elle existe.
    La grille s'adapte toute seule : plusieurs colonnes sur
    ordinateur, moins sur mobile, cartes toujours alignées. */
 .hobbies-grid {
@@ -544,24 +544,23 @@ body.dialog-open { overflow: hidden; }
   flex-direction: column;
   align-items: center;
 }
-.hobby-icon {
+.hobby-emoji {
   display: grid;
   place-items: center;
   width: 72px;
   height: 72px;
   border-radius: 50%;
   background: rgba(0, 102, 204, 0.08);
-  color: var(--accent);
+  font-size: 38px;
+  line-height: 1;
   margin-bottom: 16px;
 }
-.hobby-icon svg { width: 42px; height: 42px; }
 .hobby-card h3 { margin-bottom: 4px; font-size: 18px; }
 .hobby-card p { color: var(--text-soft); font-size: 14px; }
 @media (max-width: 640px) {
   .hobbies-grid { grid-template-columns: repeat(2, 1fr); gap: 12px; }
   .hobby-card { padding: 24px 14px 20px; }
-  .hobby-icon { width: 62px; height: 62px; }
-  .hobby-icon svg { width: 36px; height: 36px; }
+  .hobby-emoji { width: 62px; height: 62px; font-size: 32px; }
 }
 
 /* ============================================================
