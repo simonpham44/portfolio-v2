@@ -833,34 +833,43 @@ body.no-animations .timeline .step { opacity: 1; transform: none; }
     rgba(255, 255, 255, 0));
   filter: blur(1px);
 }
-/* Liquide de remplissage pendant le maintien : il couvre toute
-   la pilule bord à bord (inset -1px, rayon hérité, découpé par
-   overflow hidden), avec un reflet en haut comme un liquide. */
+/* Liquide bleu de remplissage pendant le maintien : il couvre
+   toute la pilule bord à bord (inset -1px, rayon hérité, découpé
+   par overflow hidden). Il passe AU-DESSUS du reflet blanc de la
+   goutte (z-index 2, sous le libellé) : sinon le reflet masque
+   le haut du liquide et on a l'impression qu'il ne remplit que
+   la moitié du bouton. Son propre dégradé garde un reflet en
+   haut, comme un liquide. La progression est pilotée en JS par
+   clip-path, image par image, sur la même horloge que le
+   minuteur de maintien : aucune transition CSS sur clip-path,
+   donc aucun écart possible entre ce qu'on voit et la copie. */
 .copy-hold-fill {
-  position: absolute; inset: -1px; z-index: 0;
+  position: absolute; inset: -1px; z-index: 2;
   border-radius: inherit; pointer-events: none;
   background: linear-gradient(180deg,
-    rgba(0, 145, 255, 0.34),
-    rgba(0, 113, 227, 0.26) 55%,
-    rgba(0, 113, 227, 0.32));
-  transform: scaleX(0); transform-origin: left center;
+    rgba(64, 169, 255, 0.52),
+    rgba(0, 113, 227, 0.42) 55%,
+    rgba(0, 102, 204, 0.48));
+  clip-path: inset(0 100% 0 0); /* vide au repos, rempli par script.js */
   transition: background 0.3s ease;
 }
 /* Un seul libellé à la fois : il s'efface, le texte change
    pendant qu'il est invisible, puis il réapparaît. Aucun
    chevauchement possible entre les deux textes. */
 .copy-label {
-  position: relative; z-index: 2; display: inline-block;
+  position: relative; z-index: 3; display: inline-block;
   white-space: nowrap;
   transition: opacity 0.16s ease, transform 0.16s ease;
 }
 .copy-label.is-swapping { opacity: 0; transform: translateY(4px); }
-.copy-button.is-done { color: #0c5a28; }
+/* Pendant le maintien et une fois copié : tout reste bleu
+   (aucun vert), texte bleu foncé bien lisible sur le liquide. */
+.copy-button.is-holding, .copy-button.is-done { color: #003a75; }
 .copy-button.is-done .copy-hold-fill {
   background: linear-gradient(180deg,
-    rgba(52, 199, 89, 0.36),
-    rgba(52, 199, 89, 0.26) 55%,
-    rgba(52, 199, 89, 0.32));
+    rgba(64, 169, 255, 0.62),
+    rgba(0, 113, 227, 0.52) 55%,
+    rgba(0, 102, 204, 0.58));
 }
 /* Statut lu par les lecteurs d'écran, invisible à l'œil :
    plus de texte d'aide qui encombre à côté du bouton. */

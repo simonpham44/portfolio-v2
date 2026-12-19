@@ -349,17 +349,33 @@ const copyButton = document.getElementById("copy-email");
 const copyFill = copyButton.querySelector(".copy-hold-fill");
 const copyLabel = copyButton.querySelector(".copy-label");
 const copyStatus = document.querySelector(".copy-status");
-const HOLD_MS = 650;
+const HOLD_MS = 650;       // durée du maintien pour confirmer
+const FULL_HOLD_MS = 260;  // tenue visible, bulle pleine, avant la copie
 const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+// Une seule horloge pour le minuteur ET le liquide : la
+// progression affichée est calculée ici, image par image, et
+// la copie ne part que lorsque cette même progression vaut 1.
+// Aucune transition CSS ne pilote le remplissage, donc ce qu'on
+// voit ne peut pas être en retard sur le minuteur.
 let holdStart = null, holdRaf = null, copyBusy = false;
+let fillProgress = 0; // 0 = vide, 1 = bulle pleine bord à bord
 
 const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+const motionOff = () => reducedMotion.matches || !animationsOn;
+
+// Affiche la progression : clip-path découpe le liquide depuis
+// la droite. À 1, inset(0 0% 0 0) = toute la pilule pleine,
+// extrémités arrondies comprises.
+function renderFill(progress) {
+  fillProgress = Math.max(0, Math.min(1, progress));
+  copyFill.style.clipPath = `inset(0 ${(1 - fillProgress) * 100}% 0 0)`;
+}
 
 // Change le libellé sans fantôme : fondu sortant, échange du
 // texte à opacité 0, fondu entrant. Un seul texte à la fois.
 async function swapLabel(text) {
   if (copyLabel.textContent === text) return;
-  if (reducedMotion.matches) { copyLabel.textContent = text; return; }
+  if (motionOff()) { copyLabel.textContent = text; return; }
   copyLabel.classList.add("is-swapping");
   await wait(170);
   copyLabel.textContent = text;
@@ -384,38 +400,55 @@ async function copyEmail() {
   }
 }
 
+// Le liquide se vide en douceur depuis sa progression réelle,
+// piloté par la même horloge JS (pas de transition CSS).
+function drainFill() {
+  cancelAnimationFrame(holdRaf);
+  if (motionOff() || fillProgress <= 0) { renderFill(0); return; }
+  const from = fillProgress;
+  const start = performance.now();
+  const duration = Math.max(160, 380 * from);
+  const step = (now) => {
+    const t = Math.min(1, (now - start) / duration);
+    renderFill(from * (1 - t * (2 - t))); // ralentit en arrivant à vide
+    if (t < 1) holdRaf = requestAnimationFrame(step);
+  };
+  holdRaf = requestAnimationFrame(step);
+}
+
 async function runCopySequence() {
   if (copyBusy) return;
   copyBusy = true;
   copyButton.classList.remove("is-holding");
-  // Remplissage complet affiché (au clavier, il se pose d'un
-  // coup), puis seulement la copie part.
-  copyFill.style.transition = "";
-  copyFill.style.transform = "scaleX(1)";
+  // Bulle pleine affichée AVANT la copie : progression forcée à
+  // 1, deux images pour être sûr qu'elle est peinte, puis une
+  // courte tenue visible. Seulement ensuite la copie part.
+  renderFill(1);
+  if (!motionOff()) {
+    await new Promise((resolve) =>
+      requestAnimationFrame(() => requestAnimationFrame(resolve)));
+    await wait(FULL_HOLD_MS);
+  }
   const ok = await copyEmail();
   copyButton.classList.toggle("is-done", ok);
   copyStatus.textContent = ok ? "Adresse e-mail copiée dans le presse-papiers." : "";
   await swapLabel(ok ? "E-mail copié ✓" : "Copie impossible");
   await wait(1600);
-  // Retour fluide : libellé d'origine, liquide qui se vide.
+  // Retour fluide : libellé d'origine, liquide bleu qui se vide.
   copyButton.classList.remove("is-done");
   await swapLabel("Copier mon e-mail");
-  copyFill.style.transition = "transform 0.4s cubic-bezier(0.22, 1, 0.36, 1)";
-  copyFill.style.transform = "scaleX(0)";
-  setTimeout(() => { copyFill.style.transition = ""; }, 420);
+  drainFill();
   copyBusy = false;
 }
 
 function holdStep(now) {
+  // Même horloge : le temps écoulé donne directement la
+  // progression affichée, linéaire jusqu'à 100 %.
   const progress = Math.min(1, (now - holdStart) / HOLD_MS);
-  copyFill.style.transform = `scaleX(${progress})`;
+  renderFill(progress);
   if (progress >= 1) {
     holdStart = null;
-    // 100 % affiché (deux images + courte tenue) AVANT de copier.
-    copyFill.style.transform = "scaleX(1)";
-    requestAnimationFrame(() => requestAnimationFrame(() => {
-      setTimeout(runCopySequence, 90);
-    }));
+    runCopySequence(); // elle réaffiche 100 % et tient avant de copier
     return;
   }
   holdRaf = requestAnimationFrame(holdStep);
@@ -423,21 +456,30 @@ function holdStep(now) {
 copyButton.addEventListener("pointerdown", (event) => {
   if (copyBusy || event.button > 0) return;
   copyButton.setPointerCapture(event.pointerId);
-  copyButton.classList.add("is-holding");
   copyStatus.textContent = "";
-  holdStart = performance.now();
-  holdRaf = requestAnimationFrame(holdStep);
+  // Animations réduites : pas de faux remplissage, copie directe
+  // avec la bulle pleine posée d'un coup.
+  if (motionOff()) { runCopySequence(); return; }
+  copyButton.classList.add("is-holding");
+  cancelAnimationFrame(holdRaf); // stoppe un éventuel vidage en cours
+  renderFill(0);
+  // L'horloge démarre à la première image affichée, pour que
+  // le temps mesuré et le liquide avancent exactement ensemble.
+  holdStart = -1; // maintien armé, en attente de la 1re image
+  holdRaf = requestAnimationFrame((now) => {
+    if (holdStart !== -1) return; // relâché avant la 1re image
+    holdStart = now;
+    holdStep(now);
+  });
 });
 function cancelHold() {
   copyButton.classList.remove("is-holding");
-  if (holdStart === null) return; // déjà confirmé ou pas commencé
+  if (holdStart === null && fillProgress === 0) return;
+  if (copyBusy) return; // copie déjà confirmée : on laisse finir
   holdStart = null;
-  cancelAnimationFrame(holdRaf);
   // Lâché trop tôt (ou souris partie) : le liquide se vide en
-  // douceur, le libellé ne change pas, rien n'est copié.
-  copyFill.style.transition = "transform 0.4s cubic-bezier(0.22, 1, 0.36, 1)";
-  copyFill.style.transform = "scaleX(0)";
-  setTimeout(() => { copyFill.style.transition = ""; }, 420);
+  // douceur depuis là où il était, rien n'est copié.
+  drainFill();
   copyStatus.textContent = "Maintiens le bouton jusqu'au bout pour copier.";
 }
 copyButton.addEventListener("pointerup", cancelHold);
