@@ -762,14 +762,16 @@ body.no-animations .timeline .step { opacity: 1; transform: none; }
    6) Une fois confirmé, le bouton s'aplatit en barre de progression,
       affiche « E-mail copié », puis reprend sa forme initiale. */
 .contact-actions { margin-top: 20px; display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
-/* Bouton en vrai verre Liquid Glass façon Apple : fond clair
-   transparent/translucide (le fond de page flouté se voit à
-   travers), bord lumineux, reflet en haut, ombre douce.
-   Le texte est bleu très foncé, gras et net par-dessus le verre :
-   lisible dans tous les états, jamais noyé dans l'effet. */
+/* Bouton en vrai verre Liquid Glass façon Apple, en format
+   discret : mêmes proportions et même police que le bouton
+   « Télécharger mon CV » (.button : padding 11px 22px,
+   font-size 15px, graisse normale, police du site héritée).
+   Fond clair transparent/translucide (le fond de page flouté
+   se voit à travers), bord lumineux, reflet en haut, ombre
+   douce et légère. Texte bleu Apple net par-dessus le verre. */
 .copy-button {
   position: relative; overflow: hidden; isolation: isolate;
-  min-width: 340px; height: 52px; padding: 0 26px;
+  min-width: 0; width: auto; max-width: 100%; padding: 11px 22px;
   border: 1px solid rgba(255, 255, 255, 0.85); border-radius: 999px;
   background: linear-gradient(180deg,
     rgba(255, 255, 255, 0.62),
@@ -781,10 +783,12 @@ body.no-animations .timeline .step { opacity: 1; transform: none; }
     inset 0 1px 1px rgba(255, 255, 255, 1),
     inset 0 -10px 18px rgba(255, 255, 255, 0.35),
     inset 0 0 0 1px rgba(0, 113, 227, 0.10),
-    0 12px 30px rgba(0, 60, 140, 0.16),
-    0 2px 8px rgba(0, 60, 140, 0.10);
-  color: #00458f; /* bleu foncé : contraste fort sur le verre clair */
-  font: inherit; font-size: 16px; font-weight: 600; letter-spacing: -0.01em;
+    0 6px 18px rgba(0, 60, 140, 0.12),
+    0 1px 5px rgba(0, 60, 140, 0.08);
+  color: var(--accent); /* même bleu que le bouton « Télécharger mon CV » */
+  /* Police identique au bouton CV : famille héritée du site,
+     15px, graisse normale, aucun espacement ajouté. */
+  font: inherit; font-size: 15px; font-weight: 400; letter-spacing: normal; line-height: 1.6;
   cursor: pointer; user-select: none; -webkit-user-select: none;
   -webkit-tap-highlight-color: transparent;
   touch-action: manipulation;
@@ -810,8 +814,8 @@ body.no-animations .timeline .step { opacity: 1; transform: none; }
     inset 0 1px 1px rgba(255, 255, 255, 1),
     inset 0 -10px 18px rgba(255, 255, 255, 0.4),
     inset 0 0 0 1px rgba(0, 113, 227, 0.16),
-    0 16px 36px rgba(0, 60, 140, 0.20),
-    0 3px 10px rgba(0, 60, 140, 0.12);
+    0 8px 22px rgba(0, 60, 140, 0.15),
+    0 2px 7px rgba(0, 60, 140, 0.10);
 }
 .copy-button:active { transform: scale(0.98); }
 .copy-button:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
@@ -821,8 +825,8 @@ body.no-animations .timeline .step { opacity: 1; transform: none; }
 .copy-hold-fill {
   position: absolute; inset: 0; z-index: 0;
   background: linear-gradient(180deg,
-    rgba(0, 122, 255, 0.30),
-    rgba(0, 113, 227, 0.22));
+    rgba(0, 122, 255, 0.20),
+    rgba(0, 113, 227, 0.14));
   transform: scaleX(0); transform-origin: left center;
 }
 /* Barre de progression (transition 6), cachée hors de cet état :
@@ -842,7 +846,7 @@ body.no-animations .timeline .step { opacity: 1; transform: none; }
 }
 /* État barre : le bouton devient une fine barre de verre qui se remplit */
 .copy-button.is-bar {
-  min-width: 340px; height: 12px; padding: 0;
+  min-width: 0; width: 200px; max-width: 100%; height: 10px; padding: 0;
   background: linear-gradient(180deg,
     rgba(255, 255, 255, 0.55),
     rgba(0, 0, 0, 0.07));
@@ -860,8 +864,9 @@ body.no-animations .timeline .step { opacity: 1; transform: none; }
 }
 .copy-status { color: var(--text-soft); font-size: 14px; margin: 0; }
 @media (max-width: 640px) {
-  .copy-button { min-width: 0; width: 100%; }
-  .copy-button.is-bar { width: 100%; }
+  /* Même petit format sur mobile : jamais pleine largeur. */
+  .copy-button { min-width: 0; width: auto; max-width: 100%; }
+  .copy-button.is-bar { width: min(200px, 100%); }
 }
 
 /* ----- Pied de page : interrupteur + cœur ----- */

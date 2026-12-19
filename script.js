@@ -384,7 +384,7 @@ async function runCopySequence() {
   copyStatus.textContent = ok ? "Adresse e-mail copiée dans le presse-papiers." : "";
   await new Promise((resolve) => setTimeout(resolve, 1800));
   copyButton.classList.remove("is-done");
-  copyLabel.textContent = "Maintenir pour copier mon e-mail";
+  copyLabel.textContent = "Copier mon e-mail";
   copyBusy = false;
 }
 
