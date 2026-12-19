@@ -487,3 +487,268 @@ body.dialog-open { overflow: hidden; }
   .hobby-icon { width: 62px; height: 62px; }
   .hobby-icon svg { width: 36px; height: 36px; }
 }
+
+/* ============================================================
+   Micro-transitions (inspirées de la vidéo « 10 transitions »)
+   Chaque bloc est numéroté comme dans la vidéo.
+   Règles communes : sobre, desktop seulement pour les effets
+   souris, et tout se coupe si l'interrupteur Animations est
+   éteint ou si le système demande de réduire les animations.
+   ============================================================ */
+
+/* Interrupteur éteint : on neutralise transitions et animations,
+   et tout le contenu reste visible d'emblée. */
+body.no-animations { scroll-behavior: auto; }
+body.no-animations *, body.no-animations *::before, body.no-animations *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+}
+body.no-animations .section, body.no-animations .hero,
+body.no-animations .timeline .step { opacity: 1; transform: none; }
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .section, .hero, .timeline .step { opacity: 1; transform: none; transition: none; }
+}
+
+/* ----- Transition 4 : onglet glissant dans la navigation -----
+   Une pastille en verre glisse derrière le lien survolé ou actif.
+   script.js l'étire d'abord entre l'ancien et le nouveau lien
+   (l'avant part en premier), puis elle se resserre : effet élastique. */
+.nav nav { position: relative; gap: 4px; }
+.nav nav a {
+  position: relative; z-index: 1;
+  padding: 6px 11px; border-radius: 999px;
+  transition: color 0.25s ease;
+}
+.nav nav a.is-active { color: var(--text); font-weight: 600; }
+.nav-pill {
+  position: absolute; top: 0; left: 0; z-index: 0;
+  height: 100%; width: 0; opacity: 0;
+  background: rgba(0, 0, 0, 0.07);
+  border-radius: 999px;
+  pointer-events: none;
+  transition: transform 0.45s cubic-bezier(0.22, 1.2, 0.36, 1),
+              width 0.45s cubic-bezier(0.22, 1.2, 0.36, 1),
+              opacity 0.25s ease;
+}
+
+/* ----- Transition 3 : boutons magnétiques -----
+   Le bouton se penche vers la souris, le texte suit un peu plus.
+   script.js calcule le décalage, ici on prépare juste le retour doux. */
+.magnetic { display: inline-block; will-change: transform; transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1); }
+.magnetic-text { display: inline-block; will-change: transform; transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1); }
+.magnetic.is-magnetized, .magnetic.is-magnetized .magnetic-text { transition-duration: 0.12s; }
+
+/* ----- Transition 9 : inclinaison selon la vitesse -----
+   Les cartes projets balancent très légèrement quand la souris
+   bouge vite dessus (script.js mesure la vitesse). */
+.project-card { will-change: transform; transform-origin: center; }
+.project-card.is-tilting { transition: transform 0.18s ease-out; }
+
+/* ----- Transition 7 : pop-up qui naît depuis la carte cliquée -----
+   script.js pose --from-x / --from-y (écart entre la carte et le
+   centre de l'écran) : la fenêtre part de la carte et grandit
+   jusqu'à sa place, au lieu d'apparaître de nulle part. */
+.project-dialog.from-card { animation: dialog-from-card 0.4s cubic-bezier(0.22, 1, 0.36, 1); }
+@keyframes dialog-from-card {
+  from {
+    opacity: 0;
+    transform: translate(var(--from-x, 0), var(--from-y, 24px)) scale(0.86);
+  }
+  to { opacity: 1; transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .project-dialog.from-card { animation: none; }
+}
+
+/* ----- Transition 5 : chargement qui passe le relais -----
+   Pendant que l'image charge, un cadre gris « skeleton » avec un
+   reflet qui balaie. Quand l'image arrive, le reflet la révèle
+   en fondu doux, comme une lumière qui passe le relais. */
+.project-media {
+  position: relative; display: block;
+  aspect-ratio: 16 / 10;
+  margin: 0 0 28px;
+  overflow: hidden;
+  background: linear-gradient(100deg, #e8e8ed 40%, #f5f5f7 50%, #e8e8ed 60%);
+  background-size: 220% 100%;
+  animation: skeleton-sweep 1.4s ease-in-out infinite;
+  flex-shrink: 0;
+}
+.project-card > .project-media { margin-left: 0; margin-right: 0; }
+@keyframes skeleton-sweep {
+  from { background-position: 120% 0; }
+  to   { background-position: -120% 0; }
+}
+.project-media .project-img {
+  position: absolute; inset: 0;
+  width: 100%; height: 100%;
+  margin: 0; aspect-ratio: auto;
+  opacity: 0; transform: scale(1.04);
+  transition: opacity 0.7s ease, transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.project-media.is-loaded { animation: none; background: #fff; }
+.project-media.is-loaded .project-img { opacity: 1; transform: none; }
+@media (prefers-reduced-motion: reduce) {
+  .project-media { animation: none; }
+  .project-media .project-img { transition: none; }
+}
+
+/* ----- Transition 8 : recherche qui s'ouvre -----
+   La loupe se déroule en champ de texte vers la gauche,
+   puis se replie quand on ferme. */
+.projects-head {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 16px; margin-bottom: 20px;
+}
+.projects-head h2 { margin-bottom: 0; }
+.project-search {
+  display: flex; align-items: center; gap: 8px;
+  padding: 4px;
+  background: rgba(255, 255, 255, 0.55);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  backdrop-filter: blur(16px) saturate(180%);
+  -webkit-backdrop-filter: blur(16px) saturate(180%);
+}
+.project-search input {
+  width: 0; opacity: 0; padding: 0;
+  border: none; outline: none; background: transparent;
+  font: inherit; font-size: 15px; color: var(--text);
+  transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+              opacity 0.3s ease, padding 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.project-search.is-open input { width: min(230px, 52vw); opacity: 1; padding: 0 6px 0 14px; }
+.search-toggle {
+  display: grid; place-items: center;
+  width: 38px; height: 38px; flex-shrink: 0;
+  border: none; border-radius: 50%;
+  background: transparent; color: var(--text-soft);
+  cursor: pointer;
+  transition: background 0.25s ease, color 0.25s ease, transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.search-toggle svg { width: 19px; height: 19px; }
+.search-toggle:hover { background: rgba(0, 0, 0, 0.06); color: var(--text); }
+.search-toggle:active { transform: scale(0.88); }
+.project-empty { color: var(--text-soft); padding: 8px 0 24px; }
+.project-card.is-filtered-out { display: none; }
+
+/* ----- Transitions 2 + 6 : maintenir, puis bouton-barre -----
+   2) Pendant l'appui maintenu, un voile clair remplit le bouton ;
+      si on lâche trop tôt, il se vide.
+   6) Une fois confirmé, le bouton s'aplatit en barre de progression,
+      affiche « E-mail copié », puis reprend sa forme initiale. */
+.contact-actions { margin-top: 20px; display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+.copy-button {
+  position: relative; overflow: hidden;
+  min-width: 310px; height: 46px; padding: 0 22px;
+  border: none; border-radius: 999px;
+  background: #0071e3; color: #fff;
+  font: inherit; font-size: 15px; font-weight: 500;
+  cursor: pointer; user-select: none; -webkit-user-select: none;
+  touch-action: manipulation;
+  transition: width 0.4s cubic-bezier(0.22, 1, 0.36, 1),
+              height 0.4s cubic-bezier(0.22, 1, 0.36, 1),
+              min-width 0.4s cubic-bezier(0.22, 1, 0.36, 1),
+              background 0.35s ease, transform 0.2s ease;
+}
+.copy-button:active { transform: scale(0.98); }
+.copy-button:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+/* Voile de remplissage pendant le maintien (transition 2) */
+.copy-hold-fill {
+  position: absolute; inset: 0;
+  background: rgba(255, 255, 255, 0.35);
+  transform: scaleX(0); transform-origin: left center;
+}
+/* Barre de progression (transition 6), cachée hors de cet état */
+.copy-bar-fill {
+  position: absolute; left: 0; top: 0; bottom: 0; width: 0;
+  background: #0071e3; opacity: 0;
+}
+.copy-label { position: relative; z-index: 1; white-space: nowrap; transition: opacity 0.2s ease; }
+/* État barre : le bouton devient une fine barre qui se remplit */
+.copy-button.is-bar {
+  min-width: 310px; height: 12px; padding: 0;
+  background: rgba(0, 0, 0, 0.10);
+}
+.copy-button.is-bar .copy-label { opacity: 0; }
+.copy-button.is-bar .copy-bar-fill { opacity: 1; transition: width 0.65s cubic-bezier(0.22, 1, 0.36, 1); }
+/* État terminé : le bouton reprend sa forme, en vert, avec le message */
+.copy-button.is-done { background: #1a7f37; }
+.copy-status { color: var(--text-soft); font-size: 14px; margin: 0; }
+@media (max-width: 640px) {
+  .copy-button { min-width: 0; width: 100%; }
+  .copy-button.is-bar { width: 100%; }
+}
+
+/* ----- Pied de page : interrupteur + cœur ----- */
+.footer-tools {
+  display: flex; align-items: center; justify-content: center;
+  gap: 22px; margin-top: 18px;
+}
+
+/* ----- Transition 1 : interrupteur écrasé -----
+   Quand on bascule, le bouton rond s'étire et s'écrase (squash)
+   dans le sens du mouvement, puis se pose avec un petit rebond. */
+.toggle-wrap { display: inline-flex; align-items: center; gap: 10px; font-size: 14px; }
+.anim-toggle {
+  position: relative;
+  width: 52px; height: 32px; padding: 0;
+  border: none; border-radius: 999px;
+  background: #34c759; cursor: pointer;
+  transition: background 0.3s ease;
+}
+.anim-toggle[aria-checked="false"] { background: rgba(0, 0, 0, 0.22); }
+.anim-toggle:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+.toggle-thumb {
+  position: absolute; top: 3px; left: 3px;
+  width: 26px; height: 26px; border-radius: 999px;
+  background: #fff;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.22);
+  /* Rebond élastique à l'arrivée */
+  transition: transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1), width 0.18s ease;
+}
+.anim-toggle[aria-checked="true"] .toggle-thumb { transform: translateX(20px); }
+/* Pendant l'appui : le rond s'écrase en s'étirant vers sa destination */
+.anim-toggle:active .toggle-thumb { width: 34px; }
+.anim-toggle[aria-checked="true"]:active .toggle-thumb { transform: translateX(12px); }
+
+/* ----- Transition 10 : cœur liquide -----
+   Au clic, un liquide rose monte dans le cœur comme dans un verre,
+   avec une surface ondulée qui bouge puis se pose. */
+.heart-button {
+  display: grid; place-items: center;
+  width: 42px; height: 42px; padding: 6px;
+  border: 1px solid var(--border); border-radius: 50%;
+  background: rgba(255, 255, 255, 0.6);
+  cursor: pointer;
+  transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.25s ease;
+}
+.heart-button:hover { background: rgba(255, 255, 255, 0.9); }
+.heart-button:active { transform: scale(0.86); }
+.heart-button:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+.heart-button svg { width: 100%; height: 100%; overflow: visible; }
+.heart-outline { fill: none; stroke: #c7c7cc; stroke-width: 1.8; transition: stroke 0.3s ease; }
+.heart-button[aria-pressed="true"] .heart-outline { stroke: #ff375f; }
+/* Le liquide : caché en bas du cœur, il monte quand on clique */
+.heart-liquid {
+  fill: #ff375f;
+  transform: translateY(30px);
+  transition: transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.heart-button[aria-pressed="true"] .heart-liquid {
+  transform: translateY(1px);
+  animation: heart-slosh 0.9s ease-out;
+}
+/* Petit balancement de la surface, qui se calme tout seul */
+@keyframes heart-slosh {
+  0%   { transform: translateY(30px) rotate(0deg); }
+  45%  { transform: translateY(0) rotate(2.5deg); }
+  70%  { transform: translateY(2px) rotate(-1.6deg); }
+  100% { transform: translateY(1px) rotate(0deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .heart-liquid { transition: none; }
+  .heart-button[aria-pressed="true"] .heart-liquid { animation: none; }
+}

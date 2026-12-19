@@ -43,7 +43,9 @@
   <!-- Barre de navigation : fixe en haut, effet verre dépoli -->
   <header class="nav">
     <a class="nav-name" href="#top">Simon Pham Francheteau</a>
-    <nav>
+    <nav class="nav-links">
+      <!-- Transition 4 : pastille qui glisse entre les liens (voir style.css / script.js) -->
+      <span class="nav-pill" aria-hidden="true"></span>
       <a href="#apropos">À propos</a>
       <a href="#competences">Compétences</a>
       <a href="#parcours">Parcours</a>
@@ -73,8 +75,9 @@
         gestion de données et infrastructures réseaux.
       </p>
       <div class="hero-actions">
-        <a class="button button-primary" href="#projets">Voir mes projets</a>
-        <a class="button" href="https://github.com/simonpham44/PORTFOLIO/blob/main/cv.pdf">Télécharger mon CV</a>
+        <!-- Transition 3 : boutons magnétiques, le texte suit légèrement la souris -->
+        <a class="button button-primary magnetic" href="#projets"><span class="magnetic-text">Voir mes projets</span></a>
+        <a class="button magnetic" href="https://github.com/simonpham44/PORTFOLIO/blob/main/cv.pdf"><span class="magnetic-text">Télécharger mon CV</span></a>
       </div>
     </section>
 
@@ -172,13 +175,29 @@
 
     <!-- ===== Projets : une carte par projet ===== -->
     <section id="projets" class="section">
-      <h2>Projets</h2>
+      <div class="projects-head">
+        <h2>Projets</h2>
+        <!-- Transition 8 : la loupe se déroule en champ de recherche,
+             qui filtre réellement les cartes (titre, technos, texte) -->
+        <div class="project-search">
+          <input id="project-search-input" type="search" placeholder="Rechercher un projet…"
+                 aria-label="Rechercher un projet" autocomplete="off">
+          <button class="search-toggle" type="button" aria-label="Ouvrir la recherche de projets"
+                  aria-expanded="false" aria-controls="project-search-input">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+      <p class="project-empty" hidden>Aucun projet ne correspond à cette recherche.</p>
       <div class="grid grid-projects">
 
         <a class="card project-card" href="projet-baudrier.html" data-project="dialog-baudrier" aria-haspopup="dialog">
-          <img class="project-img" loading="lazy"
+          <!-- Transition 5 : cadre skeleton, puis révélation de l'image -->
+          <span class="project-media"><img class="project-img" loading="lazy"
                src="https://images.unsplash.com/photo-1581092160562-40aa08e78837?auto=format&amp;fit=crop&amp;w=1200&amp;q=80"
-               alt="Ingénieur travaillant sur un équipement électronique">
+               alt="Ingénieur travaillant sur un équipement électronique"></span>
           <p class="project-date">2024 — 2025 · Projet phare</p>
           <h3>Baudrier à reconnaissance vocale &amp; IA</h3>
           <p>Assistance connectée mains-libres pour les couvreurs sur les
@@ -190,8 +209,9 @@
         </a>
 
         <a class="card project-card" href="projet-chariot.html" data-project="dialog-chariot" aria-haspopup="dialog">
-          <img class="project-img" loading="lazy" src="https://raw.githubusercontent.com/simonpham44/PORTFOLIO/main/chariot.png"
-               alt="Modélisation 3D du chariot autonome, vu de côté">
+          <!-- Transition 5 : cadre skeleton, puis révélation de l'image -->
+          <span class="project-media"><img class="project-img" loading="lazy" src="https://raw.githubusercontent.com/simonpham44/PORTFOLIO/main/chariot.png"
+               alt="Modélisation 3D du chariot autonome, vu de côté"></span>
           <p class="project-date">2023 — 2024 · Projet STI2D</p>
           <h3>Robot porte-matériel autonome</h3>
           <p>Robot chariot capable de suivre un tracé au sol grâce à des
@@ -203,8 +223,9 @@
         </a>
 
         <a class="card project-card" href="projet-sumo.html" data-project="dialog-sumo" aria-haspopup="dialog">
-          <img class="project-img" loading="lazy" src="https://raw.githubusercontent.com/simonpham44/PORTFOLIO/main/robotsumo.JPG"
-               alt="Robot sumo autonome sur le Dohyo">
+          <!-- Transition 5 : cadre skeleton, puis révélation de l'image -->
+          <span class="project-media"><img class="project-img" loading="lazy" src="https://raw.githubusercontent.com/simonpham44/PORTFOLIO/main/robotsumo.JPG"
+               alt="Robot sumo autonome sur le Dohyo"></span>
           <p class="project-date">2021 — 2022</p>
           <h3>Robot de combat autonome — Sumo</h3>
           <p>Robot autonome conçu pour éjecter ses adversaires du Dohyo.
@@ -299,6 +320,19 @@
           <a href="https://github.com/simonpham44">GitHub</a> ·
           <a href="https://www.linkedin.com/in/simon-pham-francheteau-12689a349">LinkedIn</a>
         </p>
+        <!-- Transitions 2 + 6 : maintenir pour confirmer (le bouton se remplit),
+             puis il devient une barre de progression, affiche « E-mail copié »
+             et revient à sa forme initiale. Au clavier, Entrée copie directement. -->
+        <div class="contact-actions">
+          <button id="copy-email" class="copy-button" type="button"
+                  data-email="simon.phamfrancheteau@gmail.com"
+                  title="Maintiens le bouton pour copier l'e-mail">
+            <span class="copy-hold-fill" aria-hidden="true"></span>
+            <span class="copy-bar-fill" aria-hidden="true"></span>
+            <span class="copy-label">Maintenir pour copier mon e-mail</span>
+          </button>
+          <p class="copy-status" role="status" aria-live="polite"></p>
+        </div>
       </div>
     </section>
 
@@ -307,6 +341,32 @@
   <!-- Pied de page minimal -->
   <footer class="footer">
     <p>© <span id="year">2026</span> Simon Pham Francheteau — Nantes</p>
+    <div class="footer-tools">
+      <!-- Transition 1 : interrupteur qui s'écrase quand on le bascule.
+           Il coupe réellement les animations du site quand il est éteint. -->
+      <span class="toggle-wrap">
+        <span id="anim-toggle-label">Animations</span>
+        <button id="anim-toggle" class="anim-toggle" type="button" role="switch"
+                aria-checked="true" aria-labelledby="anim-toggle-label">
+          <span class="toggle-thumb" aria-hidden="true"></span>
+        </button>
+      </span>
+      <!-- Transition 10 : cœur liquide, il se remplit comme un verre au clic -->
+      <button id="heart-button" class="heart-button" type="button"
+              aria-label="Apprécier ce portfolio" aria-pressed="false">
+        <svg viewBox="0 0 32 32" aria-hidden="true">
+          <defs>
+            <clipPath id="heart-clip">
+              <path d="M16 28.5C8 22.5 3.5 17.8 3.5 12.2 3.5 8.3 6.4 5.5 10 5.5c2.4 0 4.7 1.3 6 3.4 1.3-2.1 3.6-3.4 6-3.4 3.6 0 6.5 2.8 6.5 6.7 0 5.6-4.5 10.3-12.5 16.3z"/>
+            </clipPath>
+          </defs>
+          <g clip-path="url(#heart-clip)">
+            <path class="heart-liquid" d="M-2 6 Q6 2 14 6 T30 6 T46 6 V34 H-2 Z"/>
+          </g>
+          <path class="heart-outline" d="M16 28.5C8 22.5 3.5 17.8 3.5 12.2 3.5 8.3 6.4 5.5 10 5.5c2.4 0 4.7 1.3 6 3.4 1.3-2.1 3.6-3.4 6-3.4 3.6 0 6.5 2.8 6.5 6.7 0 5.6-4.5 10.3-12.5 16.3z"/>
+        </svg>
+      </button>
+    </div>
   </footer>
 
   <!-- ===== Fenêtres pop-up des projets =====
