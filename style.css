@@ -825,8 +825,8 @@ body.no-animations .timeline .step { opacity: 1; transform: none; }
 .copy-hold-fill {
   position: absolute; inset: 0; z-index: 0;
   background: linear-gradient(180deg,
-    rgba(0, 122, 255, 0.20),
-    rgba(0, 113, 227, 0.14));
+    rgba(0, 122, 255, 0.34),
+    rgba(0, 113, 227, 0.26));
   transform: scaleX(0); transform-origin: left center;
 }
 /* Barre de progression (transition 6), cachée hors de cet état :

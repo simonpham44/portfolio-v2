@@ -335,7 +335,8 @@ searchInput.addEventListener("keydown", (event) => {
 });
 
 // ----- Transitions 2 + 6 : maintenir pour copier, bouton-barre -----
-// 2) Appui maintenu : le voile remplit le bouton en ~850 ms.
+// 2) Appui maintenu : le voile remplit le bouton EN ENTIER en ~650 ms,
+//    et la copie ne part qu'une fois le remplissage à 100 % affiché.
 //    Lâcher trop tôt = le remplissage se vide, rien n'est copié.
 // 6) Confirmé : le bouton devient une barre de progression,
 //    puis « E-mail copié », puis il reprend sa forme initiale.
@@ -346,7 +347,7 @@ const copyFill = copyButton.querySelector(".copy-hold-fill");
 const copyBar = copyButton.querySelector(".copy-bar-fill");
 const copyLabel = copyButton.querySelector(".copy-label");
 const copyStatus = document.querySelector(".copy-status");
-const HOLD_MS = 850;
+const HOLD_MS = 650;
 let holdStart = null, holdRaf = null, copyBusy = false;
 
 async function copyEmail() {
@@ -393,7 +394,13 @@ function holdStep(now) {
   copyFill.style.transform = `scaleX(${progress})`;
   if (progress >= 1) {
     holdStart = null;
-    runCopySequence();
+    // Remplissage à 100 % : on laisse le navigateur l'afficher
+    // (deux images + courte tenue) AVANT de copier, pour que
+    // la jauge aille visiblement jusqu'au bout du bouton.
+    copyFill.style.transform = "scaleX(1)";
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      setTimeout(runCopySequence, 90);
+    }));
     return;
   }
   holdRaf = requestAnimationFrame(holdStep);
