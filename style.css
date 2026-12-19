@@ -763,62 +763,31 @@ body.no-animations .timeline .step { opacity: 1; transform: none; }
    « E-mail copié ✓ » dans la même forme, puis revient
    à « Copier mon e-mail ». Aucune barre séparée. */
 .contact-actions { margin-top: 20px; display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
-/* Bouton en vrai verre Liquid Glass façon Apple, en format
-   discret : mêmes proportions et même police que le bouton
-   « Télécharger mon CV » (.button : padding 11px 22px,
-   font-size 15px, graisse normale, police du site héritée).
-   Fond clair transparent/translucide (le fond de page flouté
-   se voit à travers), bord lumineux, reflet en haut, ombre
-   douce et légère. Texte bleu Apple net par-dessus le verre. */
+/* Le bouton reprend le style EXACT du bouton
+   « Télécharger mon CV » : il porte aussi la classe .button
+   (fond blanc transparent rgba(255,255,255,0.7), bordure
+   1px var(--border), rayon 999px, padding 11px 22px,
+   texte bleu var(--accent) en 15px, survol en opacité 0.85).
+   Aucun effet verre en plus : au repos, les deux boutons
+   sont de la même famille. Ici, seulement ce qu'il faut
+   pour le remplissage : position relative et débordement
+   découpé à la forme de la pilule. */
 .copy-button {
   position: relative; overflow: hidden; isolation: isolate;
-  min-width: 0; width: auto; max-width: 100%; padding: 11px 22px;
-  border: 1px solid rgba(255, 255, 255, 0.85); border-radius: 999px;
-  background: linear-gradient(180deg,
-    rgba(255, 255, 255, 0.62),
-    rgba(210, 232, 255, 0.34) 55%,
-    rgba(255, 255, 255, 0.44));
-  backdrop-filter: blur(18px) saturate(210%) brightness(1.06);
-  -webkit-backdrop-filter: blur(18px) saturate(210%) brightness(1.06);
-  box-shadow:
-    inset 0 1px 1px rgba(255, 255, 255, 1),
-    inset 0 -10px 18px rgba(255, 255, 255, 0.35),
-    inset 0 0 0 1px rgba(0, 113, 227, 0.10),
-    0 6px 18px rgba(0, 60, 140, 0.12),
-    0 1px 5px rgba(0, 60, 140, 0.08);
-  color: var(--accent); /* même bleu que le bouton « Télécharger mon CV » */
-  /* Police identique au bouton CV : famille héritée du site,
-     15px, graisse normale, aucun espacement ajouté. */
-  font: inherit; font-size: 15px; font-weight: 400; letter-spacing: normal; line-height: 1.6;
+  max-width: 100%;
+  /* Un <button> ne hérite pas de la police du site par défaut,
+     contrairement au lien CV : on la lui redonne, puis 15px
+     comme .button. */
+  font: inherit; font-size: 15px;
   cursor: pointer; user-select: none; -webkit-user-select: none;
   -webkit-tap-highlight-color: transparent;
   touch-action: manipulation;
-  transition: background 0.35s ease, color 0.35s ease,
-              box-shadow 0.3s ease, transform 0.2s ease;
+  transition: color 0.35s ease;
 }
-/* Reflet de verre sur la moitié haute, sous le texte (z-index) */
-.copy-button::before {
-  content: "";
-  position: absolute; left: 4%; right: 4%; top: 2px; height: 48%;
-  z-index: 0; border-radius: 999px; pointer-events: none;
-  background: linear-gradient(180deg,
-    rgba(255, 255, 255, 0.85),
-    rgba(255, 255, 255, 0.18) 75%,
-    rgba(255, 255, 255, 0));
-  filter: blur(1px);
-}
-.copy-button:hover {
-  box-shadow:
-    inset 0 1px 1px rgba(255, 255, 255, 1),
-    inset 0 -10px 18px rgba(255, 255, 255, 0.4),
-    inset 0 0 0 1px rgba(0, 113, 227, 0.16),
-    0 8px 22px rgba(0, 60, 140, 0.15),
-    0 2px 7px rgba(0, 60, 140, 0.10);
-}
-.copy-button:active { transform: scale(0.98); }
 .copy-button:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
-/* Voile de remplissage pendant le maintien : bleu clair
-   translucide, assez léger pour que le texte reste lisible.
+/* Voile de remplissage pendant le maintien : bleu Apple uni
+   et net, assez léger pour que l'écriture reste bien lisible,
+   invisible au repos pour ne pas ternir le bouton.
    inset: -1px : le voile couvre toute la pilule, y compris
    sous la bordure de 1px, donc à 100 % il touche visiblement
    les deux extrémités arrondies, sans zone vide à droite.
@@ -827,38 +796,20 @@ body.no-animations .timeline .step { opacity: 1; transform: none; }
 .copy-hold-fill {
   position: absolute; inset: -1px; z-index: 0;
   border-radius: inherit; pointer-events: none;
-  background: linear-gradient(180deg,
-    rgba(0, 122, 255, 0.34),
-    rgba(0, 113, 227, 0.26));
+  background: rgba(0, 113, 227, 0.16);
   transform: scaleX(0); transform-origin: left center;
   transition: background 0.35s ease;
 }
-/* Le texte passe toujours au-dessus du verre et du remplissage,
-   net, avec un léger halo clair qui le détache du fond. */
+/* Le texte passe toujours au-dessus du remplissage, net,
+   sans halo, comme sur le bouton CV. */
 .copy-label {
   position: relative; z-index: 1; white-space: nowrap;
-  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.65);
-  transition: opacity 0.2s ease;
 }
-/* État terminé : même pilule, même taille, verre teinté vert
-   et remplissage vert jusqu'au bout, texte vert foncé lisible. */
-.copy-button.is-done {
-  background: linear-gradient(180deg,
-    rgba(255, 255, 255, 0.62),
-    rgba(178, 242, 200, 0.45) 55%,
-    rgba(255, 255, 255, 0.44));
-  color: #0c5a28;
-}
-.copy-button.is-done .copy-hold-fill {
-  background: linear-gradient(180deg,
-    rgba(52, 199, 89, 0.30),
-    rgba(36, 160, 72, 0.24));
-}
+/* État terminé : même bouton blanc transparent, même taille,
+   remplissage vert clair jusqu'au bout, texte vert foncé. */
+.copy-button.is-done { color: #0c5a28; }
+.copy-button.is-done .copy-hold-fill { background: rgba(52, 199, 89, 0.20); }
 .copy-status { color: var(--text-soft); font-size: 14px; margin: 0; }
-@media (max-width: 640px) {
-  /* Même petit format sur mobile : jamais pleine largeur. */
-  .copy-button { min-width: 0; width: auto; max-width: 100%; }
-}
 
 /* ----- Pied de page : interrupteur + cœur ----- */
 .footer-tools {
