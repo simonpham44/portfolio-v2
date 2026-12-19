@@ -75,17 +75,29 @@ main { position: relative; z-index: 1; }
   align-items: center;
   gap: 16px;
   padding: 12px 20px;
-  /* Effet Liquid Glass : fond translucide + flou de ce qu'il y a derrière */
-  background: rgba(255, 255, 255, 0.55);
-  backdrop-filter: blur(20px) saturate(180%);
-  -webkit-backdrop-filter: blur(20px) saturate(180%);
-  border: 1px solid var(--border);
+  /* Vrai Liquid Glass : presque transparent, on voit le fond
+     flouté et saturé à travers, avec un bord lumineux et des
+     reflets en haut/bas comme une plaque de verre bombée.
+     Surtout pas de fond gris opaque. */
+  background: linear-gradient(180deg,
+    rgba(255, 255, 255, 0.42),
+    rgba(255, 255, 255, 0.16) 55%,
+    rgba(255, 255, 255, 0.28));
+  backdrop-filter: blur(18px) saturate(210%) brightness(1.08);
+  -webkit-backdrop-filter: blur(18px) saturate(210%) brightness(1.08);
+  border: 1px solid rgba(255, 255, 255, 0.75);
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, 0.95),   /* reflet du bord haut */
+    inset 0 -1px 1px rgba(255, 255, 255, 0.55),  /* liseré du bord bas */
+    inset 0 12px 22px rgba(255, 255, 255, 0.22), /* lumière dans le verre */
+    0 14px 36px rgba(31, 38, 80, 0.14),          /* ombre douce portée */
+    0 2px 8px rgba(31, 38, 80, 0.08);
   border-radius: 999px;
   z-index: 10;
 }
 .nav-name { font-weight: 600; color: var(--text); text-decoration: none; white-space: nowrap; }
 .nav nav { display: flex; gap: 18px; }
-.nav nav a { color: var(--text-soft); text-decoration: none; font-size: 14px; }
+.nav nav a { color: #3a3a3c; text-decoration: none; font-size: 14px; font-weight: 500; }
 .nav nav a:hover { color: var(--text); }
 
 /* Sur petit écran, on garde seulement le nom et le lien Contact */
@@ -521,16 +533,62 @@ body.no-animations .timeline .step { opacity: 1; transform: none; }
   padding: 6px 11px; border-radius: 999px;
   transition: color 0.25s ease;
 }
-.nav nav a.is-active { color: var(--text); font-weight: 600; }
+.nav nav a.is-active { color: #000; font-weight: 600; }
+/* La pastille = une goutte d'eau en verre liquide, pas un fond gris :
+   - fond presque transparent, le menu flouté se voit à travers ;
+   - un grand reflet spéculaire en haut (::before, comme la lumière
+     sur une goutte) et un liseré lumineux en bas (::after) ;
+   - bord blanc brillant + ombres internes = effet bombé ;
+   - elle dépasse légèrement au-dessus et en dessous du texte.
+   L'étirement élastique pendant le glissement vient de script.js. */
 .nav-pill {
-  position: absolute; top: 0; left: 0; z-index: 0;
-  height: 100%; width: 0; opacity: 0;
-  background: rgba(0, 0, 0, 0.07);
+  position: absolute; top: -3px; left: 0; z-index: 0;
+  height: calc(100% + 6px); width: 0; opacity: 0;
+  background:
+    radial-gradient(130% 95% at 50% 0%,
+      rgba(255, 255, 255, 0.85),
+      rgba(255, 255, 255, 0.22) 48%,
+      rgba(255, 255, 255, 0.05) 72%),
+    linear-gradient(180deg,
+      rgba(255, 255, 255, 0.38),
+      rgba(255, 255, 255, 0.08) 55%,
+      rgba(255, 255, 255, 0.30));
+  backdrop-filter: blur(5px) saturate(230%) brightness(1.14);
+  -webkit-backdrop-filter: blur(5px) saturate(230%) brightness(1.14);
+  border: 1px solid rgba(255, 255, 255, 0.9);
   border-radius: 999px;
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, 1),
+    inset 0 -7px 13px rgba(255, 255, 255, 0.38),
+    inset 3px 0 8px rgba(255, 255, 255, 0.35),
+    inset -3px 0 8px rgba(255, 255, 255, 0.35),
+    0 7px 20px rgba(31, 38, 80, 0.18),
+    0 1px 5px rgba(31, 38, 80, 0.10);
   pointer-events: none;
   transition: transform 0.45s cubic-bezier(0.22, 1.2, 0.36, 1),
               width 0.45s cubic-bezier(0.22, 1.2, 0.36, 1),
               opacity 0.25s ease;
+}
+/* Reflet spéculaire : l'ellipse de lumière en haut de la goutte */
+.nav-pill::before {
+  content: "";
+  position: absolute; left: 10%; right: 10%; top: 2px; height: 46%;
+  border-radius: 999px;
+  background: linear-gradient(180deg,
+    rgba(255, 255, 255, 0.95),
+    rgba(255, 255, 255, 0.28) 70%,
+    rgba(255, 255, 255, 0));
+  filter: blur(1px);
+}
+/* Liseré lumineux en bas, là où la goutte accroche la lumière */
+.nav-pill::after {
+  content: "";
+  position: absolute; left: 14%; right: 14%; bottom: 1px; height: 30%;
+  border-radius: 999px;
+  background: linear-gradient(0deg,
+    rgba(255, 255, 255, 0.65),
+    rgba(255, 255, 255, 0));
+  filter: blur(1px);
 }
 
 /* ----- Transition 3 : boutons magnétiques -----
@@ -640,42 +698,102 @@ body.no-animations .timeline .step { opacity: 1; transform: none; }
    6) Une fois confirmé, le bouton s'aplatit en barre de progression,
       affiche « E-mail copié », puis reprend sa forme initiale. */
 .contact-actions { margin-top: 20px; display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+/* Bouton en vrai verre Liquid Glass façon Apple : fond clair
+   transparent/translucide (le fond de page flouté se voit à
+   travers), bord lumineux, reflet en haut, ombre douce.
+   Le texte est bleu très foncé, gras et net par-dessus le verre :
+   lisible dans tous les états, jamais noyé dans l'effet. */
 .copy-button {
-  position: relative; overflow: hidden;
-  min-width: 310px; height: 46px; padding: 0 22px;
-  border: none; border-radius: 999px;
-  background: #0071e3; color: #fff;
-  font: inherit; font-size: 15px; font-weight: 500;
+  position: relative; overflow: hidden; isolation: isolate;
+  min-width: 340px; height: 52px; padding: 0 26px;
+  border: 1px solid rgba(255, 255, 255, 0.85); border-radius: 999px;
+  background: linear-gradient(180deg,
+    rgba(255, 255, 255, 0.62),
+    rgba(210, 232, 255, 0.34) 55%,
+    rgba(255, 255, 255, 0.44));
+  backdrop-filter: blur(18px) saturate(210%) brightness(1.06);
+  -webkit-backdrop-filter: blur(18px) saturate(210%) brightness(1.06);
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, 1),
+    inset 0 -10px 18px rgba(255, 255, 255, 0.35),
+    inset 0 0 0 1px rgba(0, 113, 227, 0.10),
+    0 12px 30px rgba(0, 60, 140, 0.16),
+    0 2px 8px rgba(0, 60, 140, 0.10);
+  color: #00458f; /* bleu foncé : contraste fort sur le verre clair */
+  font: inherit; font-size: 16px; font-weight: 600; letter-spacing: -0.01em;
   cursor: pointer; user-select: none; -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
   touch-action: manipulation;
   transition: width 0.4s cubic-bezier(0.22, 1, 0.36, 1),
               height 0.4s cubic-bezier(0.22, 1, 0.36, 1),
               min-width 0.4s cubic-bezier(0.22, 1, 0.36, 1),
-              background 0.35s ease, transform 0.2s ease;
+              background 0.35s ease, color 0.35s ease,
+              box-shadow 0.3s ease, transform 0.2s ease;
+}
+/* Reflet de verre sur la moitié haute, sous le texte (z-index) */
+.copy-button::before {
+  content: "";
+  position: absolute; left: 4%; right: 4%; top: 2px; height: 48%;
+  z-index: 0; border-radius: 999px; pointer-events: none;
+  background: linear-gradient(180deg,
+    rgba(255, 255, 255, 0.85),
+    rgba(255, 255, 255, 0.18) 75%,
+    rgba(255, 255, 255, 0));
+  filter: blur(1px);
+}
+.copy-button:hover {
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, 1),
+    inset 0 -10px 18px rgba(255, 255, 255, 0.4),
+    inset 0 0 0 1px rgba(0, 113, 227, 0.16),
+    0 16px 36px rgba(0, 60, 140, 0.20),
+    0 3px 10px rgba(0, 60, 140, 0.12);
 }
 .copy-button:active { transform: scale(0.98); }
 .copy-button:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
-/* Voile de remplissage pendant le maintien (transition 2) */
+/* Voile de remplissage pendant le maintien (transition 2) :
+   bleu clair translucide, assez léger pour que le texte bleu
+   foncé reste parfaitement lisible pendant tout le maintien. */
 .copy-hold-fill {
-  position: absolute; inset: 0;
-  background: rgba(255, 255, 255, 0.35);
+  position: absolute; inset: 0; z-index: 0;
+  background: linear-gradient(180deg,
+    rgba(0, 122, 255, 0.30),
+    rgba(0, 113, 227, 0.22));
   transform: scaleX(0); transform-origin: left center;
 }
-/* Barre de progression (transition 6), cachée hors de cet état */
+/* Barre de progression (transition 6), cachée hors de cet état :
+   bleu Apple avec un reflet clair sur le dessus, comme du verre. */
 .copy-bar-fill {
   position: absolute; left: 0; top: 0; bottom: 0; width: 0;
-  background: #0071e3; opacity: 0;
+  background: linear-gradient(180deg, #4da3ff, #0071e3 60%, #005fc4);
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.8);
+  opacity: 0;
 }
-.copy-label { position: relative; z-index: 1; white-space: nowrap; transition: opacity 0.2s ease; }
-/* État barre : le bouton devient une fine barre qui se remplit */
+/* Le texte passe toujours au-dessus du verre et du remplissage,
+   net, avec un léger halo clair qui le détache du fond. */
+.copy-label {
+  position: relative; z-index: 1; white-space: nowrap;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.65);
+  transition: opacity 0.2s ease;
+}
+/* État barre : le bouton devient une fine barre de verre qui se remplit */
 .copy-button.is-bar {
-  min-width: 310px; height: 12px; padding: 0;
-  background: rgba(0, 0, 0, 0.10);
+  min-width: 340px; height: 12px; padding: 0;
+  background: linear-gradient(180deg,
+    rgba(255, 255, 255, 0.55),
+    rgba(0, 0, 0, 0.07));
 }
+.copy-button.is-bar::before { display: none; }
 .copy-button.is-bar .copy-label { opacity: 0; }
 .copy-button.is-bar .copy-bar-fill { opacity: 1; transition: width 0.65s cubic-bezier(0.22, 1, 0.36, 1); }
-/* État terminé : le bouton reprend sa forme, en vert, avec le message */
-.copy-button.is-done { background: #1a7f37; }
+/* État terminé : verre teinté vert, texte vert très foncé lisible */
+.copy-button.is-done {
+  background: linear-gradient(180deg,
+    rgba(255, 255, 255, 0.62),
+    rgba(178, 242, 200, 0.45) 55%,
+    rgba(255, 255, 255, 0.44));
+  color: #0c5a28;
+}
 .copy-status { color: var(--text-soft); font-size: 14px; margin: 0; }
 @media (max-width: 640px) {
   .copy-button { min-width: 0; width: 100%; }
