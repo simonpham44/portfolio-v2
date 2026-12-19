@@ -335,20 +335,37 @@ searchInput.addEventListener("keydown", (event) => {
 });
 
 // ----- Maintenir pour copier l'e-mail -----
-// Appui maintenu : le voile remplit la pilule EN ENTIER,
-// bord à bord, en ~650 ms. La copie ne part qu'une fois le
-// remplissage à 100 % affiché, puis le bouton affiche
-// directement « E-mail copié ✓ » dans la même forme avant
-// de revenir à « Copier mon e-mail ». Aucune barre séparée.
-// Lâcher trop tôt = le remplissage se vide, rien n'est copié.
-// Au clavier (Entrée/Espace), la copie est directe : pas besoin
-// de maintenir une touche, c'est le repli accessible.
+// Bouton goutte d'eau : maintien ~650 ms, le liquide remplit
+// la pilule en entier bord à bord, puis seulement la copie
+// part et le libellé devient « E-mail copié ✓ ».
+// Un seul libellé existe dans le HTML : pour changer de texte,
+// on l'efface d'abord, on change le texte pendant qu'il est
+// invisible, puis on le réaffiche. Les deux textes ne peuvent
+// donc jamais se superposer, même si la souris quitte le
+// bouton pendant ou après la copie.
+// Lâcher trop tôt = le liquide se vide, rien n'est copié.
+// Au clavier (Entrée/Espace), la copie est directe.
 const copyButton = document.getElementById("copy-email");
 const copyFill = copyButton.querySelector(".copy-hold-fill");
 const copyLabel = copyButton.querySelector(".copy-label");
 const copyStatus = document.querySelector(".copy-status");
 const HOLD_MS = 650;
+const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 let holdStart = null, holdRaf = null, copyBusy = false;
+
+const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+// Change le libellé sans fantôme : fondu sortant, échange du
+// texte à opacité 0, fondu entrant. Un seul texte à la fois.
+async function swapLabel(text) {
+  if (copyLabel.textContent === text) return;
+  if (reducedMotion.matches) { copyLabel.textContent = text; return; }
+  copyLabel.classList.add("is-swapping");
+  await wait(170);
+  copyLabel.textContent = text;
+  copyLabel.classList.remove("is-swapping");
+  await wait(170);
+}
 
 async function copyEmail() {
   const email = copyButton.dataset.email;
@@ -356,7 +373,6 @@ async function copyEmail() {
     await navigator.clipboard.writeText(email);
     return true;
   } catch {
-    // Repli anciens navigateurs : zone de texte temporaire
     const area = document.createElement("textarea");
     area.value = email;
     document.body.appendChild(area);
@@ -371,23 +387,22 @@ async function copyEmail() {
 async function runCopySequence() {
   if (copyBusy) return;
   copyBusy = true;
-  // Remplissage complet affiché (au clavier, il se pose d'un coup),
-  // puis seulement la copie part.
+  copyButton.classList.remove("is-holding");
+  // Remplissage complet affiché (au clavier, il se pose d'un
+  // coup), puis seulement la copie part.
   copyFill.style.transition = "";
   copyFill.style.transform = "scaleX(1)";
   const ok = await copyEmail();
-  // Résultat affiché directement dans la pilule remplie,
-  // même forme et même taille, sans barre intermédiaire.
   copyButton.classList.toggle("is-done", ok);
-  copyLabel.textContent = ok ? "E-mail copié ✓" : "Copie impossible";
   copyStatus.textContent = ok ? "Adresse e-mail copiée dans le presse-papiers." : "";
-  await new Promise((resolve) => setTimeout(resolve, 1800));
-  // Retour à l'état initial : libellé d'origine, jauge qui se vide.
+  await swapLabel(ok ? "E-mail copié ✓" : "Copie impossible");
+  await wait(1600);
+  // Retour fluide : libellé d'origine, liquide qui se vide.
   copyButton.classList.remove("is-done");
-  copyLabel.textContent = "Copier mon e-mail";
-  copyFill.style.transition = "transform 0.35s ease";
+  await swapLabel("Copier mon e-mail");
+  copyFill.style.transition = "transform 0.4s cubic-bezier(0.22, 1, 0.36, 1)";
   copyFill.style.transform = "scaleX(0)";
-  setTimeout(() => { copyFill.style.transition = ""; }, 360);
+  setTimeout(() => { copyFill.style.transition = ""; }, 420);
   copyBusy = false;
 }
 
@@ -396,9 +411,7 @@ function holdStep(now) {
   copyFill.style.transform = `scaleX(${progress})`;
   if (progress >= 1) {
     holdStart = null;
-    // Remplissage à 100 % : on laisse le navigateur l'afficher
-    // (deux images + courte tenue) AVANT de copier, pour que
-    // la jauge aille visiblement jusqu'au bout du bouton.
+    // 100 % affiché (deux images + courte tenue) AVANT de copier.
     copyFill.style.transform = "scaleX(1)";
     requestAnimationFrame(() => requestAnimationFrame(() => {
       setTimeout(runCopySequence, 90);
@@ -410,17 +423,21 @@ function holdStep(now) {
 copyButton.addEventListener("pointerdown", (event) => {
   if (copyBusy || event.button > 0) return;
   copyButton.setPointerCapture(event.pointerId);
+  copyButton.classList.add("is-holding");
+  copyStatus.textContent = "";
   holdStart = performance.now();
   holdRaf = requestAnimationFrame(holdStep);
 });
 function cancelHold() {
+  copyButton.classList.remove("is-holding");
   if (holdStart === null) return; // déjà confirmé ou pas commencé
   holdStart = null;
   cancelAnimationFrame(holdRaf);
-  // Lâché trop tôt : le remplissage se vide en douceur
-  copyFill.style.transition = "transform 0.35s ease";
+  // Lâché trop tôt (ou souris partie) : le liquide se vide en
+  // douceur, le libellé ne change pas, rien n'est copié.
+  copyFill.style.transition = "transform 0.4s cubic-bezier(0.22, 1, 0.36, 1)";
   copyFill.style.transform = "scaleX(0)";
-  setTimeout(() => { copyFill.style.transition = ""; }, 360);
+  setTimeout(() => { copyFill.style.transition = ""; }, 420);
   copyStatus.textContent = "Maintiens le bouton jusqu'au bout pour copier.";
 }
 copyButton.addEventListener("pointerup", cancelHold);

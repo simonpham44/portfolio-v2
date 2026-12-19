@@ -763,53 +763,116 @@ body.no-animations .timeline .step { opacity: 1; transform: none; }
    « E-mail copié ✓ » dans la même forme, puis revient
    à « Copier mon e-mail ». Aucune barre séparée. */
 .contact-actions { margin-top: 20px; display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
-/* Le bouton reprend le style EXACT du bouton
-   « Télécharger mon CV » : il porte aussi la classe .button
-   (fond blanc transparent rgba(255,255,255,0.7), bordure
-   1px var(--border), rayon 999px, padding 11px 22px,
-   texte bleu var(--accent) en 15px, survol en opacité 0.85).
-   Aucun effet verre en plus : au repos, les deux boutons
-   sont de la même famille. Ici, seulement ce qu'il faut
-   pour le remplissage : position relative et débordement
-   découpé à la forme de la pilule. */
+/* Bouton goutte d'eau, même recette que la pastille du menu :
+   fond translucide flouté, reflet spéculaire en haut (::before),
+   liseré lumineux en bas (::after), bord blanc brillant et
+   ombres internes = effet bombé bien visible sur fond clair.
+   Largeur fixe : le bouton ne change jamais de taille quand
+   le libellé change, donc aucun saut ni fantôme de texte. */
 .copy-button {
   position: relative; overflow: hidden; isolation: isolate;
-  max-width: 100%;
-  /* Un <button> ne hérite pas de la police du site par défaut,
-     contrairement au lien CV : on la lui redonne, puis 15px
-     comme .button. */
+  min-width: 196px; max-width: 100%;
+  padding: 11px 22px; border-radius: 999px;
+  background:
+    radial-gradient(130% 95% at 50% 0%,
+      rgba(255, 255, 255, 0.9),
+      rgba(255, 255, 255, 0.25) 48%,
+      rgba(255, 255, 255, 0.06) 72%),
+    linear-gradient(180deg,
+      rgba(255, 255, 255, 0.45),
+      rgba(255, 255, 255, 0.10) 55%,
+      rgba(255, 255, 255, 0.34));
+  backdrop-filter: blur(6px) saturate(230%) brightness(1.12);
+  -webkit-backdrop-filter: blur(6px) saturate(230%) brightness(1.12);
+  border: 1px solid rgba(255, 255, 255, 0.95);
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, 1),
+    inset 0 -7px 13px rgba(255, 255, 255, 0.4),
+    inset 3px 0 8px rgba(255, 255, 255, 0.35),
+    inset -3px 0 8px rgba(255, 255, 255, 0.35),
+    0 7px 20px rgba(31, 38, 80, 0.16),
+    0 1px 5px rgba(31, 38, 80, 0.10);
+  color: var(--accent);
   font: inherit; font-size: 15px;
   cursor: pointer; user-select: none; -webkit-user-select: none;
   -webkit-tap-highlight-color: transparent;
   touch-action: manipulation;
-  transition: color 0.35s ease;
+  /* Retour élastique façon goutte, dans tous les cas :
+     survol, appui, relâchement, sortie de la souris. */
+  transition: transform 0.45s cubic-bezier(0.22, 1.4, 0.36, 1),
+              color 0.3s ease, box-shadow 0.3s ease;
+}
+/* Survol : la goutte gonfle très légèrement */
+@media (hover: hover) {
+  .copy-button:hover { transform: scale(1.035); }
+}
+/* Appui / maintien : écrasement élastique doux */
+.copy-button:active, .copy-button.is-holding {
+  transform: scale(1.02, 0.94);
+  transition-duration: 0.18s;
 }
 .copy-button:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
-/* Voile de remplissage pendant le maintien : bleu Apple uni
-   et net, assez léger pour que l'écriture reste bien lisible,
-   invisible au repos pour ne pas ternir le bouton.
-   inset: -1px : le voile couvre toute la pilule, y compris
-   sous la bordure de 1px, donc à 100 % il touche visiblement
-   les deux extrémités arrondies, sans zone vide à droite.
-   border-radius: inherit : il épouse la forme de la bulle,
-   et overflow: hidden du bouton le découpe proprement. */
+/* Reflet spéculaire en haut de la goutte */
+.copy-button::before {
+  content: ""; position: absolute; z-index: 1;
+  left: 10%; right: 10%; top: 2px; height: 46%;
+  border-radius: 999px; pointer-events: none;
+  background: linear-gradient(180deg,
+    rgba(255, 255, 255, 0.95),
+    rgba(255, 255, 255, 0.28) 70%,
+    rgba(255, 255, 255, 0));
+  filter: blur(1px);
+}
+/* Liseré lumineux en bas */
+.copy-button::after {
+  content: ""; position: absolute; z-index: 1;
+  left: 14%; right: 14%; bottom: 1px; height: 30%;
+  border-radius: 999px; pointer-events: none;
+  background: linear-gradient(0deg,
+    rgba(255, 255, 255, 0.65),
+    rgba(255, 255, 255, 0));
+  filter: blur(1px);
+}
+/* Liquide de remplissage pendant le maintien : il couvre toute
+   la pilule bord à bord (inset -1px, rayon hérité, découpé par
+   overflow hidden), avec un reflet en haut comme un liquide. */
 .copy-hold-fill {
   position: absolute; inset: -1px; z-index: 0;
   border-radius: inherit; pointer-events: none;
-  background: rgba(0, 113, 227, 0.16);
+  background: linear-gradient(180deg,
+    rgba(0, 145, 255, 0.34),
+    rgba(0, 113, 227, 0.26) 55%,
+    rgba(0, 113, 227, 0.32));
   transform: scaleX(0); transform-origin: left center;
-  transition: background 0.35s ease;
+  transition: background 0.3s ease;
 }
-/* Le texte passe toujours au-dessus du remplissage, net,
-   sans halo, comme sur le bouton CV. */
+/* Un seul libellé à la fois : il s'efface, le texte change
+   pendant qu'il est invisible, puis il réapparaît. Aucun
+   chevauchement possible entre les deux textes. */
 .copy-label {
-  position: relative; z-index: 1; white-space: nowrap;
+  position: relative; z-index: 2; display: inline-block;
+  white-space: nowrap;
+  transition: opacity 0.16s ease, transform 0.16s ease;
 }
-/* État terminé : même bouton blanc transparent, même taille,
-   remplissage vert clair jusqu'au bout, texte vert foncé. */
+.copy-label.is-swapping { opacity: 0; transform: translateY(4px); }
 .copy-button.is-done { color: #0c5a28; }
-.copy-button.is-done .copy-hold-fill { background: rgba(52, 199, 89, 0.20); }
-.copy-status { color: var(--text-soft); font-size: 14px; margin: 0; }
+.copy-button.is-done .copy-hold-fill {
+  background: linear-gradient(180deg,
+    rgba(52, 199, 89, 0.36),
+    rgba(52, 199, 89, 0.26) 55%,
+    rgba(52, 199, 89, 0.32));
+}
+/* Statut lu par les lecteurs d'écran, invisible à l'œil :
+   plus de texte d'aide qui encombre à côté du bouton. */
+.copy-status {
+  position: absolute; width: 1px; height: 1px;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap;
+}
+@media (prefers-reduced-motion: reduce) {
+  .copy-button, .copy-label { transition: none; }
+  .copy-button:hover, .copy-button:active,
+  .copy-button.is-holding { transform: none; }
+}
 
 /* ----- Pied de page : interrupteur + cœur ----- */
 .footer-tools {
